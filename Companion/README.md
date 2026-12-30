@@ -10,7 +10,7 @@ Ari s’ouvre sur Aujourd’hui. Les données restent dans `~/Library/Applicatio
 - Une échéance n’est proposée que si elle a été prononcée. Un titre saisi à la main n’est jamais remplacé.
 - Les idées portent un format : vidéo, article, post LinkedIn, post Instagram ou fonctionnalité.
 - Une personne gardée crée un profil, ou complète celui qui porte le même nom. « C’est moi » désigne son propre profil et lui attribue les notes vocales.
-- L’ajout rapide comprend « appeler Camille demain 15h #Studio p1 » : date, heure, projet et priorité. Un `#nom` inconnu crée le projet. Une heure explicite pose une alarme.
+- L’ajout rapide comprend « appeler Camille demain 15h #Studio p1 » : date, heure, projet et priorité. Un `#nom` inconnu crée le projet. Une heure explicite pose une alarme. Les tournures parlées marchent aussi : « aujourd’hui, je dois finaliser le site avant 16 heures pour le projet Studio, c’est urgent ». Dit à voix haute, un projet n’est reconnu que s’il existe déjà.
 - Les projets se créent avec + dans la barre latérale et se modifient depuis leur page ou par clic droit. « Entendu aussi comme » aide à reconnaître un nom mal transcrit.
 
 ## Au quotidien

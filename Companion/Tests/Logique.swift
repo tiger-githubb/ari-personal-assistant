@@ -28,6 +28,62 @@ import Foundation
     journal.store(journal.entries[0], delete: true)
     check("rien à enregistrer", lexicon.terms.isEmpty)
 
+    // Une phrase dictée devient une tâche classée.
+    let c = Calendar.current
+    let noon = c.date(from: DateComponents(year: 2026, month: 12, day: 30, hour: 12, minute: 45))!  // mercredi
+    func heard(_ text: String, _ rest: String, _ day: Int?, _ clock: String?) {
+      let m = Moment.parse(text, now: noon)
+      let d = m.date.map { c.dateComponents([.day, .hour, .minute], from: $0) }
+      let hour = m.timed ? d.map { String(format: "%02d:%02d", $0.hour!, $0.minute!) } : nil
+      let ok = m.rest == rest && d?.day == day && hour == clock
+      check(text, ok)
+      if !ok { print("        →", m.rest, "|", d?.day ?? 0, hour ?? "-") }
+    }
+    heard("Finaliser l'application Ari avant 16 heures", "Finaliser l'application Ari", 30, "16:00")
+    heard("Finaliser l'application aujourd’hui avant seize heures", "Finaliser l'application", 30, "16:00")
+    heard("Appeler Camille demain 9 heures", "Appeler Camille", 31, "09:00")
+    heard("Appeler Camille demain à 9 h 30", "Appeler Camille", 31, "09:30")
+    heard("Appeler Camille demain soir à 8 heures", "Appeler Camille", 31, "20:00")
+    heard("Appeler Camille aujourd'hui à 4 heures", "Appeler Camille", 30, "16:00")
+    heard("Appeler Camille à dix-sept heures et demie", "Appeler Camille", 30, "17:30")
+    heard("Appeler Camille à 15 heures moins le quart", "Appeler Camille", 30, "14:45")
+    heard("Voir Camille vendredi entre 14 et 16 heures", "Voir Camille", 1, "14:00")
+    heard("Voir Camille demain de 10h à 11h", "Voir Camille", 31, "10:00")
+    heard("Envoyer le devis avant midi demain", "Envoyer le devis", 31, "12:00")
+    heard("Envoyer le devis d'ici deux heures", "Envoyer le devis", 30, "14:45")
+    heard("Envoyer le devis en fin de journée", "Envoyer le devis", 30, "18:00")
+    heard("Appeler Camille demain 15h", "Appeler Camille", 31, "15:00")
+    heard("Appeler Camille le 5 janvier", "Appeler Camille", 5, nil)
+    heard("Réserver la salle pour 2 heures", "Réserver la salle pour 2 heures", nil, nil)
+    heard("Préparer une réunion de 2 heures", "Préparer une réunion de 2 heures", nil, nil)
+    heard("Faire demain 2 heures de sport", "Faire 2 heures de sport", 31, nil)
+    heard("Relire 3 pages pour Camille", "Relire 3 pages pour Camille", nil, nil)
+
+    let studio = Project(name: "Lumeo", aliases: "tableau")
+    Projects.shared.put(studio)
+    func filed(_ text: String, _ name: String, _ project: String, urgent: Bool = false) {
+      let d = Draft(text)
+      let ok = d.name == name && d.project == project && d.priority == urgent
+      check(text, ok)
+      if !ok { print("        →", d.name, "|", d.project, "|", d.priority) }
+    }
+    filed("Aujourd'hui, je dois finaliser le site avant 16 heures pour le projet Lumeo.", "Finaliser le site", "Lumeo")
+    filed("Rappelle-moi demain à 10h d'appeler Camille", "Appeler Camille", "")
+    filed("Ajoute une tâche pour demain : envoyer le devis dans le projet personnel", "Envoyer le devis", "Personnel")
+    filed("Corriger la page d'accueil de Lumeo demain", "Corriger la page d'accueil de Lumeo", "Lumeo")
+    filed("Corriger la page pour Luméo, c'est urgent", "Corriger la page", "Lumeo", urgent: true)
+    filed("Relire Luméo demain", "Relire Luméo", "Lumeo")
+    filed("Corriger la page pour le projet Lumméo", "Corriger la page", "Lumeo")
+    filed("Acheter un tableau", "Acheter un tableau", "")
+    filed("Chercher du travail demain", "Chercher du travail", "")
+    filed("Lancer le projet Inconnu", "Lancer le projet Inconnu", "")
+    filed("Appeler Camille #Studio p1", "Appeler Camille", "Studio", urgent: true)
+    check("une seule action malgré « et demie »", Dictation.single("Appeler Camille demain à 16 heures et demie"))
+    check("deux actions restent une note", !Dictation.single("Appeler Camille demain et envoyer le devis"))
+    let task = Draft("Finaliser le site demain à 16 heures pour le projet Lumeo").reminder()
+    check("tâche datée, classée, avec alarme", task.space == "Lumeo" && task.allDay != true && task.lead == 0)
+    Projects.shared.remove(studio)
+
     // Suppression d'une prise, avec ou sans transcription, puis retour.
     let empty = Take(title: "Erreur"), full = {
       var t = Take(title: "Réunion")

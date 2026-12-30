@@ -178,11 +178,63 @@ struct Draft {
       priority = true
       line.removeSubrange(flag)
     }
+    if let urgent = line.range(
+      of: "(?:^|[\\s,]+)(?:(?:et\\s+)?c'est\\s+)?(?:très\\s+)?(?:urgent|prioritaire|en priorité)[\\s.]*$",
+      options: [.regularExpression, .caseInsensitive])
+    {
+      priority = true
+      line.removeSubrange(urgent)
+    }
     let moment = Moment.parse(line)
-    name = moment.rest
+    var rest = moment.rest
+    if project.isEmpty { (project, rest) = Self.spoken(rest) }
+    name = Dictation.tidy(rest)
     due = moment.date
     timed = moment.timed
     repeatDays = moment.repeatDays
+  }
+  /// Un projet nommé à voix haute : « pour le projet Studio », « côté Studio », « corriger Studio ».
+  /// Ne crée jamais de projet et rend la phrase sans la mention qui ne sert qu'à classer.
+  @MainActor static func spoken(_ text: String) -> (project: String, rest: String) {
+    let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
+    func cut(_ range: Range<String.Index>) -> String {
+      text.replacingCharacters(in: range, with: " ").replacingOccurrences(
+        of: "\\s+", with: " ", options: .regularExpression
+      ).trimmingCharacters(in: CharacterSet(charactersIn: " ,;.:"))
+    }
+    let known = Projects.shared.known.flatMap { p in ([p.name] + p.aliases).map { ($0, p.name) } }
+      .filter { !$0.0.isEmpty }.sorted { $0.0.count > $1.0.count }
+    let link = "(?:^|[\\s,]+)(?:(?:et\\s+)?(?:pour|dans|sur|côté|du|de|avec|au|c'est pour)\\s+)?"
+    for (word, name) in known {
+      // Les accents varient d'une dictée à l'autre : « Luméo » vaut « Lumeo ».
+      let letters = [
+        "a": "[aàâä]", "c": "[cç]", "e": "[eéèêë]", "i": "[iîï]", "o": "[oôö]", "u": "[uùûü]",
+      ]
+      let exact =
+        plain(word).map { letters[String($0)] ?? NSRegularExpression.escapedPattern(for: String($0)) }
+        .joined() + "(?![\\p{L}\\d])"
+      if let r = text.range(of: link + "(?:(?:le|mon|notre)\\s+)?projet\\s+" + exact, options: options) {
+        return (name, cut(r))
+      }
+      // Sans le mot « projet », la mention doit clore la phrase, sans article.
+      if let r = text.range(
+        of: "[\\s,]+(?:pour|dans|sur|côté)\\s+" + exact + "[\\s.,]*$", options: options)
+      {
+        return (name, cut(r))
+      }
+    }
+    // « projet » suivi d'un nom que la dictée a mal écrit.
+    if let r = text.range(of: link + "(?:(?:le|mon|notre)\\s+)?projet\\s+[\\p{L}\\d-]+", options: options),
+      let last = text[r].split(separator: " ").last.map(String.init)
+    {
+      let same = Set(known.filter { Ear.key($0.0) == Ear.key(last) }.map(\.1))
+      if same.count == 1, let name = same.first { return (name, cut(r)) }
+    }
+    // Un nom propre au projet suffit à classer. Un mot courant comme « travail » ne suffit pas.
+    for (word, name) in known where !Lexicon.shared.real(word) && Analyst.contains(text, word: word) {
+      return (name, text)
+    }
+    return ("", text)
   }
   @MainActor func reminder(space: String = "", source: UUID? = nil) -> Reminder {
     var r = Reminder(name: name, due: due ?? .distantFuture, source: source)

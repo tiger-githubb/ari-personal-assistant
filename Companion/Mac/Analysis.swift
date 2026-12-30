@@ -75,27 +75,56 @@ enum Moment {
       day = today
     }
 
+    // Les heures telles qu'on les dit : « avant 16 heures », « demain 9 h 30 », « entre 14 et 16 heures ».
     let half = "(?:\\s+(du matin|du soir|de l'après-midi))?"
-    if let g = cut("dans\\s+(\\d{1,3}|\(words))\\s+(heures?|minutes?)"), let n = number(g[1]) {
-      let target = now.addingTimeInterval(Double(n) * (g[2].hasPrefix("h") ? 3600 : 60))
+    let hour = "(\\d{1,2}|\(words))"
+    let unit = "\\s*(?:heures?|h|:)"
+    let minutes = "\\s*([0-5]\\d|et demie|et quart|moins le quart|trente|quinze|quarante-cinq)?"
+    let before = "(?:à partir de|jusqu'à|avant|d'ici|à|vers|dès|pour(?=\\s+(?:[7-9]|1\\d|2[0-3])(?!\\d)))\\s+"
+    let dayWord = "(?:demain|aujourd'hui|matin|après-midi|soir|\(names))"
+    var explicit = false
+    if let g = cut("(?:dans|d'ici)\\s+une demi-heure") ?? cut("dans\\s+(\\d{1,3}|\(words))\\s+(heures?|minutes?)")
+      ?? cut("d'ici\\s+([1-6]|une?|deux|trois|quatre|cinq|six)\\s+(heures?)")
+      ?? cut("d'ici\\s+(\\d{1,3}|\(words))\\s+(minutes?)")
+    {
+      let n = g.count > 1 ? number(g[1]) ?? 0 : 30
+      let target = now.addingTimeInterval(Double(n) * (g.count > 1 && g[2].hasPrefix("h") ? 3600 : 60))
       day = calendar.startOfDay(for: target)
       clock = (calendar.component(.hour, from: target), calendar.component(.minute, from: target))
-    } else if let g = cut(
-      "(?:à|vers|dès)\\s+(\\d{1,2})\\s*(?:heures?|h|:)\\s*([0-5]\\d)?" + half)
-      ?? cut("(?<!de )(?<!en )(?<!dans )(?<!pendant )(\\d{1,2})(?:h|:)([0-5]\\d)?" + half)
+      explicit = true
+    } else if let g = cut("(?:entre|de)\\s+\(hour)(?:\(unit)\(minutes))?\\s+(?:et|à)\\s+(?:\(hour))\(unit)(?:\\s*[0-5]\\d)?" + half)
+      ?? cut("(?<!pour )" + before + hour + unit + minutes + half + "(?!\\s+(?:de|d')(?![\\p{L}]))")
+      ?? cut("(?<=\(dayWord)[ ,])\\s*\(hour)\(unit)\(minutes)\(half)(?!\\s+(?:de|d')(?![\\p{L}]))")
+      ?? cut("(?<!de )(?<!en )(?<!dans )(?<!pendant )(?<!pour )(\\d{1,2})(?:h|:)([0-5]\\d)?" + half)
     {
-      if let h = Int(g[1]), h < 24 {
-        clock = (h < 12 && g[3].hasSuffix("soir") || h < 12 && g[3].hasSuffix("midi") ? h + 12 : h,
-          Int(g[2]) ?? 0)
+      if let h = number(g[1]), h < 24 {
+        let period = g.last ?? ""
+        let late = h < 12 && (period.hasSuffix("soir") || period.hasSuffix("midi"))
+        explicit = !period.isEmpty
+        let minute =
+          Int(g[2])
+          ?? ["et demie": 30, "trente": 30, "et quart": 15, "quinze": 15, "quarante-cinq": 45][g[2]] ?? 0
+        let full = late ? h + 12 : h
+        clock = g[2] == "moins le quart" ? ((full + 23) % 24, 45) : (full, minute)
       }
-    } else if let g = cut(
-      "(?:à|vers|dès)\\s+(\(words))\\s+heures?(?:\\s+(et demie|et quart|trente|quinze))?" + half),
-      let h = number(g[1])
-    {
-      let minute = ["et demie": 30, "trente": 30, "et quart": 15, "quinze": 15][g[2]] ?? 0
-      clock = (h < 12 && (g[3].hasSuffix("soir") || g[3].hasSuffix("midi")) ? h + 12 : h, minute)
-    } else if cut("(?:à|vers|ce)\\s+midi") != nil {
+    } else if cut("(?:à|vers|ce|avant|pour|d'ici|dès)\\s+midi") != nil {
       clock = (12, 0)
+    } else if cut("(?:à|vers|avant|d'ici)\\s+minuit") != nil {
+      clock = (23, 59)
+    } else if cut("(?:en\\s+)?fin d'après-midi") != nil {
+      clock = (17, 0)
+    } else if cut("(?:en\\s+|avant la\\s+)?fin de (?:la\\s+)?journée") != nil {
+      clock = (18, 0)
+    }
+    /// « demain soir à 8 heures » veut dire 20 heures.
+    func settle(_ slot: String) {
+      guard !slot.isEmpty else { return }
+      if let c = clock {
+        if c.0 < 12 && !slot.contains("matin") { clock = (c.0 + 12, c.1) }
+      } else {
+        clock = part(slot)
+      }
+      explicit = true
     }
 
     let slot = "(?:\\s+(matin|après-midi|soir))?"
@@ -108,13 +137,13 @@ enum Moment {
       day = date(Int(g[1]) ?? 1, Int(g[2]) ?? 1, Int(g[3]), today, calendar)
     } else if let g = cut(lead + "après-demain" + slot) {
       day = plus(2)
-      clock = clock ?? part(g[1])
+      settle(g[1])
     } else if let g = cut(lead + "demain" + slot) {
       day = plus(1)
-      clock = clock ?? part(g[1])
+      settle(g[1])
     } else if let g = cut("(ce matin|cet après-midi|ce soir)") {
       day = today
-      clock = clock ?? part(g[1])
+      settle(g[1])
     } else if cut(lead + "aujourd'hui") != nil {
       day = today
     } else if let g = cut("(?:dans|d'ici)\\s+(\\d{1,3}|\(words))\\s+(jours?|semaines?|mois)"),
@@ -123,7 +152,7 @@ enum Moment {
       day = g[2] == "mois" ? plus(n, .month) : plus(g[2].hasPrefix("s") ? n * 7 : n)
     } else if let g = cut(lead + "(?:(?:ce|le)\\s+)?(\(names))(?:\\s+prochain)?" + slot) {
       day = weekday(g[1])
-      clock = clock ?? part(g[2])
+      settle(g[2])
     } else if cut(lead + "(?:la\\s+)?semaine prochaine") != nil {
       day = weekday("lundi")
     } else if cut(lead + "(?:ce|le)\\s+week-?end") != nil {
@@ -136,8 +165,13 @@ enum Moment {
       }
     }
 
-    if let clock {
+    if var clock {
       var base = day ?? today
+      // « Aujourd'hui à 4 heures », dit à midi : 16 heures.
+      if !explicit, day == today, clock.0 < 12,
+        let said = calendar.date(bySettingHour: clock.0, minute: clock.1, second: 0, of: today), said <= now,
+        let later = calendar.date(byAdding: .hour, value: 12, to: said), later > now
+      { clock.0 += 12 }
       var result = calendar.date(bySettingHour: clock.0, minute: clock.1, second: 0, of: base)
       if day == nil, let r = result, r <= now {
         base = plus(1) ?? base
@@ -149,7 +183,9 @@ enum Moment {
       found.date = endOfDay(day, calendar)
     }
     found.rest = text.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
-      .trimmingCharacters(in: CharacterSet(charactersIn: " ,;."))
+      .replacingOccurrences(of: "\\s+([,.;:])", with: "$1", options: .regularExpression)
+      .replacingOccurrences(of: "([,;:])[,;.]+", with: "$1", options: .regularExpression)
+      .trimmingCharacters(in: CharacterSet(charactersIn: " ,;.:"))
     return found
   }
   /// Une tâche sans heure reste « à faire ce jour-là » jusqu'au soir.
@@ -459,7 +495,7 @@ enum Analyst {
     var result = [Proposal]()
     let text = plain(part.map(\.text).joined(separator: " "))
     for t in raw.tasks {
-      let title = tidy(t.title)
+      var title = tidy(t.title)
       let source = row(t.line, part)
       guard title.split(separator: " ").count > 1, !vague.contains(where: { plain(title).hasPrefix($0) }),
         grounded(title, in: text)
@@ -468,7 +504,15 @@ enum Analyst {
       }
       // Un moment que la personne n'a pas prononcé n'est pas une échéance.
       let said = !t.when.isEmpty && text.contains(plain(t.when))
-      let moment = Moment.parse(said ? t.when : "", now: date)
+      var moment = Moment.parse(said ? t.when : "", now: date)
+      // Le modèle laisse parfois « avant 16 heures » dans le titre.
+      let inTitle = Moment.parse(title, now: date)
+      if inTitle.date != nil, inTitle.rest.split(separator: " ").count > 1,
+        Moment.parse(source?.text ?? "", now: date).date != nil
+      {
+        moment = Moment.parse((said ? t.when : "") + " " + title, now: date)
+        title = tidy(inTitle.rest)
+      }
       let item = Proposal(
         kind: .task, title: title, project: project(title + " " + (source?.text ?? ""), projects),
         due: moment.date, timed: moment.timed, start: source?.start)

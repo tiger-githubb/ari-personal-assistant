@@ -23,7 +23,7 @@ Record a thought or a meeting. Ari transcribes it on your Mac, suggests the task
 
 - **Voice to action.** Each recording gets a title, a summary and suggestions you can edit in place, then keep or dismiss.
 - **Your day on one screen.** Tasks, appointments, and a morning and evening review that settles what is left.
-- **Add from anywhere.** ⇧⌥ Space opens a quick entry box. Type or dictate "appeler Camille demain 15h #Studio".
+- **Add from anywhere.** ⇧⌥ Space opens a quick entry box. Type or dictate "appeler Camille demain 15h #Studio". Spoken phrasing works too: the day, time, existing project and urgency are read from the sentence.
 - **Meetings.** Capture your microphone and the Mac's sound, and prepare with what you already know about the people involved.
 - **Right-click everything.** Every row has its actions, and deletions can be undone.
 - **Open to your agents.** The `ari` command lets a local AI agent read your day, add tasks and log its work. Notes and people stay closed until you allow access.

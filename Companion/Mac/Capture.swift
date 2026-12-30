@@ -108,7 +108,7 @@ import SwiftUI
           Toast.shared.show("Je n’ai rien entendu", "OK") {}
           finish(.nothing)
         } else if Self.single(text) {
-          finish(.text(Self.tidy(text)))
+          finish(.text(text.trimmingCharacters(in: CharacterSet(charactersIn: " ."))))
         } else {
           keep(file)
         }
@@ -138,6 +138,8 @@ import SwiftUI
 
   /// Une seule action, assez courte pour tenir dans le champ.
   static func single(_ text: String) -> Bool {
+    // La date, l'heure et le projet ne comptent pas : « à 16 heures et demie » n'est pas une seconde action.
+    let text = Draft(text).name
     let words = text.split(separator: " ").count
     let sentences = text.split(whereSeparator: { ".!?".contains($0) }).filter {
       $0.contains(where: \.isLetter)
@@ -149,9 +151,9 @@ import SwiftUI
   static func tidy(_ text: String) -> String {
     let s = text.replacingOccurrences(of: "’", with: "'").replacingOccurrences(
       of:
-        "^(?:alors |bon |euh |ok )*(?:(?:ajoute|crée|créer|ajouter)(?: une tâche)?\\s*[:,]?\\s+(?:de |d')?|note\\s*[:,]\\s*|note (?:de |d')(?=\\w+(?:er|ir|re)\\b)|rappelle-moi (?:de |d')|n'oublie pas (?:de |d')|il faut (?!qu)|je dois |j'ai à )",
+        "^(?:alors |bon |euh |ok )*(?:(?:ajoute|crée|créer|ajouter)(?: une tâche)?\\s*[:,]?\\s+(?:de |d')?|note\\s*[:,]\\s*|note (?:de |d')(?=\\w+(?:er|ir|re)\\b)|rappelle[- ]moi,? (?:de |d')|n'oublie pas (?:de |d')|il faut (?!qu)|je dois |j'ai à |je veux |je voudrais |(?:est-ce que )?tu peux (?:me rappeler (?:de |d'))?)",
       with: "", options: [.regularExpression, .caseInsensitive]
-    ).trimmingCharacters(in: CharacterSet(charactersIn: " .,"))
+    ).trimmingCharacters(in: CharacterSet(charactersIn: " .,:;"))
     return s.prefix(1).uppercased() + s.dropFirst()
   }
 }

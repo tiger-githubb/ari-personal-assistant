@@ -17,7 +17,7 @@ Enregistre une pensée ou une réunion. Ari la transcrit sur ton Mac, propose le
 
 - **De la voix à l’action.** Chaque prise reçoit un titre, une synthèse et des propositions à corriger sur place, à garder ou à ignorer.
 - **Ta journée sur un écran.** Tâches, rendez-vous, et un point du matin et du soir pour décider de ce qui reste.
-- **Ajouter depuis n’importe où.** ⇧⌥ Espace ouvre l’ajout rapide. Écris ou dicte « appeler Camille demain 15h #Studio ».
+- **Ajouter depuis n’importe où.** ⇧⌥ Espace ouvre l’ajout rapide. Écris ou dicte « appeler Camille demain 15h #Studio ». Les phrases parlées marchent aussi : le jour, l’heure, le projet existant et l’urgence sont repris de la phrase.
 - **Réunions.** Capture le micro et le son du Mac, et prépare-toi avec ce que tu sais déjà des participants.
 - **Clic droit partout.** Chaque ligne a ses actions, et une suppression s’annule.
 - **Ouvert à tes agents.** La commande `ari` permet à un agent IA local de lire ta journée, d’ajouter des tâches et de noter son travail. Notes et profils restent fermés tant que tu ne les ouvres pas.
