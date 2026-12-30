@@ -1,4 +1,4 @@
-"""La commande aris : lecture directe, écriture confiée à l'app."""
+"""La commande ari : lecture directe, écriture confiée à l'app."""
 import json
 import os
 import subprocess
@@ -12,7 +12,7 @@ from pathlib import Path
 CLI = Path(__file__).resolve().parents[1] / "Companion/memo"
 
 
-class ArisCLI(unittest.TestCase):
+class AriCLI(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -22,7 +22,7 @@ class ArisCLI(unittest.TestCase):
 
     def run_cli(self, *args):
         return subprocess.run([sys.executable, CLI, *args], check=False, capture_output=True, text=True, timeout=30,
-                              env={**os.environ, "ARIS_HOME": str(self.home)})
+                              env={**os.environ, "ARI_HOME": str(self.home)})
 
     def test_empty_install(self):
         self.assertEqual(json.loads(self.run_cli("list").stdout), [])

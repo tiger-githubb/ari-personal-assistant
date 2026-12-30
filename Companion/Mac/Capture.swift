@@ -4,7 +4,7 @@ import SwiftUI
 
 // MARK: - Dictée
 
-/// Une phrase courte revient en texte modifiable. Un propos plus long devient une note, triée par Aris.
+/// Une phrase courte revient en texte modifiable. Un propos plus long devient une note, triée par Ari.
 @MainActor final class Dictation: ObservableObject {
   static let shared = Dictation()
   enum Phase { case idle, starting, recording, transcribing }
@@ -46,11 +46,11 @@ import SwiftUI
     Task {
       do {
         guard await AVCaptureDevice.requestAccess(for: .audio) else {
-          throw Problem("Autorise le microphone pour Aris dans Confidentialité et sécurité.")
+          throw Problem("Autorise le microphone pour Ari dans Confidentialité et sécurité.")
         }
         Desk.shared.silence()
         let url = FileManager.default.temporaryDirectory.appending(
-          path: "Aris-" + UUID().uuidString + ".m4a")
+          path: "Ari-" + UUID().uuidString + ".m4a")
         file = url
         let uid = UserDefaults.standard.string(forKey: "inputUID") ?? ""
         if uid.isEmpty {
@@ -295,7 +295,7 @@ private final class FloatingPanel: NSPanel {
         p.hidesOnDeactivate = false
         p.isReleasedWhenClosed = false
         p.delegate = self
-        p.title = "Ajout rapide Aris"
+        p.title = "Ajout rapide Ari"
         p.contentView = NSHostingView(
           rootView: CaptureBar().environment(\.locale, Locale(identifier: "fr_FR")))
         panel = p
@@ -370,7 +370,7 @@ struct CaptureBar: View {
 extension Take {
   var workKey: String { "travail-" + id.uuidString }
   var reviewKey: String { "revue-" + id.uuidString }
-  /// Ce qu'Aris est en train de faire de cette prise.
+  /// Ce qu'Ari est en train de faire de cette prise.
   var stage: String {
     transcript.isEmpty
       ? "J’écoute et je transcris…"

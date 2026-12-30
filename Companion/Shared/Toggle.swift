@@ -3,7 +3,7 @@
   import Foundation
 
   struct ToggleRecording: AudioRecordingIntent {
-    static var title: LocalizedStringResource = "Démarrer ou arrêter Aris"
+    static var title: LocalizedStringResource = "Démarrer ou arrêter Ari"
     static var authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
     // macOS can dispatch a background intent to the sandboxed widget instead of the recorder.
     static var supportedModes: IntentModes { .foreground(.immediate) }
@@ -12,13 +12,13 @@
       #if CONTROL_EXTENSION
         throw NSError(
           domain: "Memo", code: 1,
-          userInfo: [NSLocalizedDescriptionKey: "Ouvre Aris pour démarrer la prise."])
+          userInfo: [NSLocalizedDescriptionKey: "Ouvre Ari pour démarrer la prise."])
       #else
         let desk = Desk.shared
         let before = desk.recording
         await desk.toggleAndWait()
         guard desk.recording != before else {
-          throw Problem(desk.notice.isEmpty ? "Aris est occupé." : desk.notice)
+          throw Problem(desk.notice.isEmpty ? "Ari est occupé." : desk.notice)
         }
         return .result()
       #endif
@@ -27,14 +27,14 @@
 #endif
 
 #if os(macOS) && !CONTROL_EXTENSION
-  struct ArisShortcuts: AppShortcutsProvider {
+  struct AriShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
       AppShortcut(
         intent: ToggleRecording(),
         phrases: [
           "Enregistrer avec \(.applicationName)",
           "Basculer la capture dans \(.applicationName)",
-        ], shortTitle: "Enregistrer avec Aris", systemImageName: "waveform.circle.fill")
+        ], shortTitle: "Enregistrer avec Ari", systemImageName: "waveform.circle.fill")
     }
   }
 #endif

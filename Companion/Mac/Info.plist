@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>fr</string>
 	<key>CFBundleDisplayName</key>
-	<string>Aris</string>
+	<string>Ari</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -24,13 +24,13 @@
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleName</key>
-	<string>Aris</string>
+	<string>Ari</string>
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
-	<string>15</string>
+	<string>16</string>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>Capturer le son des appels en mode Réunion.</string>
 	<key>NSBonjourServices</key>

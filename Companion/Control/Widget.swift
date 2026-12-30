@@ -12,10 +12,10 @@ struct MemoControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
     StaticControlConfiguration(kind: "fr.aristide.Memo.record") {
       ControlWidgetButton(action: ToggleRecording()) {
-        Label("Enregistrer avec Aris", systemImage: "waveform.circle.fill")
+        Label("Enregistrer avec Ari", systemImage: "waveform.circle.fill")
       }
     }
-    .displayName("Aris — Enregistrer")
+    .displayName("Ari — Enregistrer")
     .description("Démarrer ou arrêter une prise audio sur ce Mac.")
   }
 }
@@ -38,7 +38,7 @@ private struct CaptureWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "fr.aristide.Memo.quick", provider: CaptureProvider()) { _ in
       VStack(alignment: .leading, spacing: 10) {
-        Label("Aris", systemImage: "waveform").font(.headline)
+        Label("Ari", systemImage: "waveform").font(.headline)
         Spacer()
         Button(intent: ToggleRecording()) {
           Label("Démarrer ou arrêter", systemImage: "record.circle")
@@ -46,7 +46,7 @@ private struct CaptureWidget: Widget {
         }.buttonStyle(.borderedProminent).tint(.red)
       }.containerBackground(.fill.tertiary, for: .widget)
     }
-    .configurationDisplayName("Aris")
+    .configurationDisplayName("Ari")
     .description("Enregistrer une note sur ce Mac.")
     .supportedFamilies([.systemSmall])
   }

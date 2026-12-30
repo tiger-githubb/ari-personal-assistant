@@ -254,7 +254,7 @@ struct BriefSheet: View {
     ].filter { $0.1 >= 0 }
     guard !hours.isEmpty else { return }
     guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else {
-      Desk.shared.notice = "Autorise les notifications d’Aris dans Réglages Système."
+      Desk.shared.notice = "Autorise les notifications d’Ari dans Réglages Système."
       return
     }
     for (moment, hour) in hours {
@@ -358,7 +358,7 @@ enum Memory {
 
   private static let cli = FileManager.default.homeDirectoryForCurrentUser.appending(
     path: ".local/bin/brain")
-  /// Le moteur de mémoire est facultatif : sans lui, Aris garde toutes ses autres fonctions.
+  /// Le moteur de mémoire est facultatif : sans lui, Ari garde toutes ses autres fonctions.
   static var installed: Bool { FileManager.default.isExecutableFile(atPath: cli.path) }
 
   static func ask(_ query: String, about: Set<String>) async -> [Fact] {

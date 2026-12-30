@@ -329,7 +329,7 @@ struct EventMenu: View {
 struct AppleMenu: View {
   let r: EKReminder
   var body: some View {
-    Button("Créer la tâche dans Aris", systemImage: "checkmark.circle") {
+    Button("Créer la tâche dans Ari", systemImage: "checkmark.circle") {
       Journal.shared.newTask(r.title ?? "", notes: r.notes ?? "", at: r.dueDateComponents?.date)
     }
     Button("Copier", systemImage: "doc.on.doc") { copy(r.title ?? "") }

@@ -287,7 +287,7 @@ struct Reminder: Identifiable, Codable, Equatable {
       }.padding().frame(width: 540, height: 340))
     alarm = panel
     panel.center()
-    panel.title = "Alarme Aris"
+    panel.title = "Alarme Ari"
     NSApp.activate(ignoringOtherApps: true)
     panel.makeKeyAndOrderFront(nil)
     sound = NSSound(named: "Glass") ?? NSSound(named: "Ping")

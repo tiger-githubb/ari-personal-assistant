@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crée des données fictives pour essayer Aris sans toucher aux vraies."""
+"""Crée des données fictives pour essayer Ari sans toucher aux vraies."""
 import datetime as dt
 import json
 import subprocess

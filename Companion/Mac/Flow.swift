@@ -352,7 +352,7 @@ struct QuickAdd: View {
 // MARK: - De la prise aux actions
 
 extension Journal {
-  /// Le profil de la personne qui utilise Aris.
+  /// Le profil de la personne qui utilise Ari.
   var me: Entry? {
     items(.person).first { $0.me == true } ?? items(.person).first { plain($0.title) == "moi" }
   }
@@ -744,7 +744,7 @@ struct ProposalRow: View {
   }
 }
 
-/// Une prise et ce qu'Aris propose d'en garder.
+/// Une prise et ce qu'Ari propose d'en garder.
 struct ReviewCard: View {
   let take: Take
   var linked = false

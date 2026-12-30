@@ -9,13 +9,24 @@ import Foundation
       print(ok ? "ok    " : "ÉCHEC ", name)
     }
     let desk = Desk.shared, journal = Journal.shared, agenda = Agenda.shared
-    guard ProcessInfo.processInfo.environment["ARIS_HOME"] != nil, desk.takes.isEmpty else {
+    guard ProcessInfo.processInfo.environment["ARI_HOME"] != nil, desk.takes.isEmpty else {
       print("Lance Tests/run.sh : ces tests exigent un dossier vide.")
       exit(2)
     }
 
     check("noms proches", Ear.key("Mathild") == Ear.key("Mathilde") && Ear.key("Marine") != Ear.key("Martine"))
     check("projets neutres", Projects.shared.list.map(\.name) == ["Travail", "Personnel"])
+
+    // Le nom de l'app, sans toucher aux personnes qui portent un nom voisin.
+    let lexicon = Lexicon.shared
+    check("nom connu de la dictée", lexicon.vocabulary.first == "Ari")
+    check("ancien nom corrigé", lexicon.correct("Finaliser l'application Aris, puis ouvrir Arri.") == "Finaliser l'application Ari, puis ouvrir Ari.")
+    check("nom voisin dans le contexte", lexicon.correct("Dans l'application Harris et l'assistant Harry") == "Dans l'application Ari et l'assistant Ari")
+    check("prénoms conservés", lexicon.correct("Appeler Harry et Alice, puis Aristide") == "Appeler Harry et Alice, puis Aristide")
+    journal.store(Entry(kind: .person, title: "Aris Martin"))
+    check("une personne garde son nom", lexicon.correct("Appeler Aris") == "Appeler Aris")
+    journal.store(journal.entries[0], delete: true)
+    check("rien à enregistrer", lexicon.terms.isEmpty)
 
     // Suppression d'une prise, avec ou sans transcription, puis retour.
     let empty = Take(title: "Erreur"), full = {

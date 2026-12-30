@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Ce que Dot peut demander à Aris. La commande locale `aris` dépose un ordre, l'app l'exécute :
+/// Ce que Dot peut demander à Ari. La commande locale `ari` dépose un ordre, l'app l'exécute :
 /// elle reste seule à écrire dans ses fichiers. Ni suppression, ni enregistrement à distance.
 struct Order: Codable {
   let id: UUID
@@ -9,7 +9,7 @@ struct Order: Codable {
   var title: String?
   var note: String?
   var project: String?
-  /// Secondes depuis 2001, comme les autres dates d'Aris.
+  /// Secondes depuis 2001, comme les autres dates d'Ari.
   var due: Date?
   var timed: Bool?
   var undated: Bool?
@@ -97,7 +97,7 @@ struct Step: Codable, Hashable {
         !$0.done && plain($0.name) == plain(r.name) && $0.noDate == r.noDate
           && ($0.noDate == true || abs($0.due.timeIntervalSince(r.due)) < 60)
       }) {
-        return Outcome(ok: true, message: "Déjà dans Aris : \(same.name)", id: same.id)
+        return Outcome(ok: true, message: "Déjà dans Ari : \(same.name)", id: same.id)
       }
       guard agenda.put(r) else { return no("Écriture impossible") }
       return yes("Tâche ajoutée : \(r.name) · \(r.dueLabel)", r.id)

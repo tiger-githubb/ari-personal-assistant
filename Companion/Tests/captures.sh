@@ -10,4 +10,4 @@ python3 demo.py "$work/data" > /dev/null
 cp Mac/*.swift Shared/*.swift Tests/Captures.swift "$work/src"
 sed -i '' 's/^@main struct MemoApp/struct MemoApp/' "$work/src/Desk.swift"
 swiftc -parse-as-library -swift-version 5 "$work"/src/*.swift -o "$work/captures"
-ARIS_HOME="$work/data" "$work/captures" "$out"
+ARI_HOME="$work/data" "$work/captures" "$out"

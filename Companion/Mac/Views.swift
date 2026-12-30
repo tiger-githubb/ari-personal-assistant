@@ -416,14 +416,14 @@ extension Library {
           Text("Chargement des rappels…")
         }
       }
-      Text("Lecture seule dans Aris").font(.caption)
+      Text("Lecture seule dans Ari").font(.caption)
       Button("Actualiser", systemImage: "arrow.clockwise") { a.sync() }.buttonStyle(.plain)
         .foregroundStyle(brand)
     }.font(.callout).foregroundStyle(.secondary)
     Text("Centre de contrôle").sectionTitle()
     Panel {
       VStack(alignment: .leading, spacing: 10) {
-        Label("Enregistrer avec Aris", systemImage: "waveform.circle").font(.headline)
+        Label("Enregistrer avec Ari", systemImage: "waveform.circle").font(.headline)
         Text("Dans Modifier les commandes, choisis Raccourcis, puis « Mémo — Enregistrer ».").font(
           .callout
         ).foregroundStyle(.secondary).lineSpacing(3)
@@ -438,7 +438,7 @@ extension Library {
     }
     Text("Clavier").sectionTitle()
     Panel {
-      ForEach(["Enregistrer", "Nouvelle tâche", "Rechercher", "Afficher Aris"], id: \.self) {
+      ForEach(["Enregistrer", "Nouvelle tâche", "Rechercher", "Afficher Ari"], id: \.self) {
         name in
         HStack {
           Text(name)
@@ -523,7 +523,7 @@ struct Preferences: View {
           SwitchRow(
             "Sonnerie en boucle", "repeat", Binding(get: { !single }, set: { single = !$0 }))
         }
-        Text("Le Mac doit être éveillé, Aris ouvert et le son activé.").foregroundStyle(.secondary)
+        Text("Le Mac doit être éveillé, Ari ouvert et le son activé.").foregroundStyle(.secondary)
         Text("Calendriers affichés").sectionTitle()
       case "Mémoire et accès":
         Text("Mémoire").sectionTitle()
@@ -537,7 +537,7 @@ struct Preferences: View {
         Text(
           (Memory.installed
             ? "The Brain analyse les transcriptions la nuit, sur ce Mac."
-            : "Le moteur The Brain n’est pas installé. Aris fonctionne sans lui.")
+            : "Le moteur The Brain n’est pas installé. Ari fonctionne sans lui.")
             + " Pour nommer un lieu, la position est envoyée au service Plans d’Apple."
         ).foregroundStyle(.secondary)
         PilotSettings()
@@ -559,7 +559,7 @@ struct Preferences: View {
         Text("Au démarrage").sectionTitle()
         Panel {
           SwitchRow(
-            "Ouvrir Aris à la connexion", "power",
+            "Ouvrir Ari à la connexion", "power",
             Binding(
               get: { login },
               set: { v in
@@ -714,10 +714,10 @@ struct Quick: View {
       HStack {
         Text("Aujourd’hui").font(.title2.bold())
         Spacer()
-        Button("Ouvrir Aris", systemImage: "arrow.up.right.square") {
+        Button("Ouvrir Ari", systemImage: "arrow.up.right.square") {
           close()
           desk.show()
-        }.labelStyle(.iconOnly).buttonStyle(.plain).help("Ouvrir Aris")
+        }.labelStyle(.iconOnly).buttonStyle(.plain).help("Ouvrir Ari")
       }
       Button(desk.recording == nil ? "Enregistrer" : "Arrêter", systemImage: "waveform") {
         close()

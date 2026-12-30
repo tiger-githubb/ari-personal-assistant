@@ -93,7 +93,7 @@ final class SystemTrack {
     let description = CATapDescription(
       stereoGlobalTapButExcludeProcesses:
         translated == noErr && process != kAudioObjectUnknown ? [process] : [])
-    description.name = "Aris · Son du Mac"
+    description.name = "Ari · Son du Mac"
     description.uuid = UUID()
     description.isPrivate = true
     description.muteBehavior = .unmuted
@@ -106,7 +106,7 @@ final class SystemTrack {
       throw Problem("Format audio non pris en charge.")
     }
     let config: [String: Any] = [
-      kAudioAggregateDeviceNameKey: "Aris",
+      kAudioAggregateDeviceNameKey: "Ari",
       kAudioAggregateDeviceUIDKey: UUID().uuidString,
       kAudioAggregateDeviceIsPrivateKey: true,
       kAudioAggregateDeviceTapAutoStartKey: true,
@@ -234,7 +234,7 @@ enum Local {
 final class SelectedInput: NSObject, AVCaptureFileOutputRecordingDelegate, @unchecked Sendable {
   private let session = AVCaptureSession()
   private let output = AVCaptureAudioFileOutput()
-  private let queue = DispatchQueue(label: "Aris.Microphone", qos: .userInitiated)
+  private let queue = DispatchQueue(label: "Ari.Microphone", qos: .userInitiated)
   private var finished = false
   private var waiter: CheckedContinuation<Void, Never>?
   private var started: CheckedContinuation<Void, Error>?

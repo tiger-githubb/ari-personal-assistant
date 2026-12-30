@@ -7,8 +7,13 @@ if [[ ${1:-} == mobile ]]; then
 fi
 # Select a persistent local development identity when available to preserve TCC grants.
 identity="${MEMO_SIGN_IDENTITY:-}"
-installed="/Applications/Aris.app"
-if [[ ! -d "$installed" ]]; then installed="$HOME/Applications/Aris.app"; fi
+installed="$HOME/Applications/Ari.app"
+if [[ -d /Applications/Ari.app ]]; then installed=/Applications/Ari.app; fi
+# L’app s’appelait Aris jusqu’à la version 15.
+former=""
+for old in /Applications/Aris.app "$HOME/Applications/Aris.app"; do
+  if [[ -d "$old" && ! -d "$installed" ]]; then former="$old"; installed="$old"; break; fi
+done
 if [[ -z "$identity" && -d "$installed" ]]; then
   # Reuse only the existing Mémo development identity, never an arbitrary keychain entry.
   identity="$(codesign -dv --verbose=3 "$installed" 2>&1 | sed -n 's/^Authority=\(Apple Development: .*\)$/\1/p' | head -1 || true)"
@@ -28,31 +33,34 @@ iconutil -c icns .build/Memo.iconset -o "$app/Contents/Resources/Memo.icns"
 if [[ "$identity" != "-" ]]; then
   codesign --force --options runtime --sign "$identity" --entitlements Control/Control.entitlements "$app/Contents/PlugIns/Control.appex"
 fi
-codesign --force --options runtime --sign "$identity" --entitlements Mac/Aris.entitlements "$app"
+codesign --force --options runtime --sign "$identity" --entitlements Mac/Ari.entitlements "$app"
 codesign --verify --strict --deep "$app"
 # Xcode registers its intermediate app too. Keep only the installed copy in the gallery.
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$PWD/$app" || true
 if [[ ${1:-} == demo ]]; then
   # Copie séparée : ses propres réglages, des données fictives, aucun accès aux vraies.
-  demo="$PWD/.build/Aris Démo.app"
-  data="$(mktemp -d)/Aris"
+  demo="$PWD/.build/Ari Démo.app"
+  data="$(mktemp -d)/Ari"
   python3 demo.py "$data"
   rm -rf "$demo"; ditto "$app" "$demo"; rm -rf "$demo/Contents/PlugIns"
-  for key in CFBundleName CFBundleDisplayName; do plutil -replace "$key" -string "Aris Démo" "$demo/Contents/Info.plist"; done
+  for key in CFBundleName CFBundleDisplayName; do plutil -replace "$key" -string "Ari Démo" "$demo/Contents/Info.plist"; done
   plutil -replace CFBundleIdentifier -string fr.aristide.Memo.Demo "$demo/Contents/Info.plist"
   codesign --force --sign - "$demo"
-  open -n -g --env ARIS_HOME="$data" "$demo"
+  open -n -g --env ARI_HOME="$data" "$demo"
   echo "Données de démonstration : $data"
   exit
 fi
 if [[ ${1:-} == install ]]; then
   mkdir -p "$HOME/Applications" "$HOME/.local/bin"
-  if pgrep -x Memo > /dev/null; then echo "Ferme Aris avant la mise à jour."; exit 1; fi
+  if pgrep -x Memo > /dev/null; then echo "Ferme Ari avant la mise à jour."; exit 1; fi
+  if [[ -n "$former" ]]; then installed="$(dirname "$former")/Ari.app"; mv "$former" "$installed"; fi
   ditto "$app" "$installed"
-  install -m 755 memo "$HOME/.local/bin/memo"
-  install -m 755 memo "$HOME/.local/bin/aris"
+  install -m 755 memo "$HOME/.local/bin/ari"
+  # Les anciens noms de la commande restent valables là où ils étaient installés.
+  for old in memo aris; do if [[ -f "$HOME/.local/bin/$old" ]]; then install -m 755 memo "$HOME/.local/bin/$old"; fi; done
   # Mode d’emploi lu par les tâches locales de ChatGPT, donc par Dot.
-  if [[ -d "$HOME/.codex" ]]; then install -d "$HOME/.codex/skills/aris" && install -m 644 dot/SKILL.md "$HOME/.codex/skills/aris/SKILL.md"; fi
+  if [[ -d "$HOME/.codex" ]]; then install -d "$HOME/.codex/skills/ari" && install -m 644 dot/SKILL.md "$HOME/.codex/skills/ari/SKILL.md"; fi
+  if [[ -f "$HOME/.codex/skills/aris/SKILL.md" ]]; then rm "$HOME/.codex/skills/aris/SKILL.md"; rmdir "$HOME/.codex/skills/aris" 2>/dev/null || true; fi
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$installed"
   pluginkit -a "$installed/Contents/PlugIns/Control.appex"
 fi

@@ -4,9 +4,9 @@ import UniformTypeIdentifiers
 import UserNotifications
 import WidgetKit
 
-// ARIS_HOME isole les données d'une copie de test.
+// ARI_HOME isole les données d'une copie de test.
 let home =
-  ProcessInfo.processInfo.environment["ARIS_HOME"].map { URL(fileURLWithPath: $0) }
+  ProcessInfo.processInfo.environment["ARI_HOME"].map { URL(fileURLWithPath: $0) }
   ?? URL.applicationSupportDirectory.appending(path: "The Brain")
 let root = home.appending(path: "Memo")
 
@@ -190,13 +190,13 @@ struct Take: Identifiable, Codable {
     let active = recording != nil
     button.image = NSImage(
       systemSymbolName: pending ? "hourglass" : active ? "stop.circle.fill" : "waveform.circle",
-      accessibilityDescription: "Aris")
+      accessibilityDescription: "Ari")
     button.contentTintColor = active ? .systemRed : nil
     button.imagePosition = active ? .imageLeading : .imageOnly
     item?.length = active ? NSStatusItem.variableLength : NSStatusItem.squareLength
     button.title = active ? String(format: " %02d:%02d", elapsed / 60, elapsed % 60) : ""
-    button.setAccessibilityLabel(active ? "Aris, capture en cours" : "Aris, actions rapides")
-    button.toolTip = "Aris · Actions rapides · ⌥ clic pour enregistrer ou arrêter"
+    button.setAccessibilityLabel(active ? "Ari, capture en cours" : "Ari, actions rapides")
+    button.toolTip = "Ari · Actions rapides · ⌥ clic pour enregistrer ou arrêter"
   }
 
   func show() {
@@ -207,7 +207,7 @@ struct Take: Identifiable, Codable {
         backing: .buffered, defer: false)
       w.titlebarAppearsTransparent = true
       w.titleVisibility = .hidden
-      w.title = "Aris"
+      w.title = "Ari"
       w.setFrameAutosaveName("ArisMain")
       w.isMovableByWindowBackground = true
       w.minSize = NSSize(width: 940, height: 640)
@@ -232,7 +232,7 @@ struct Take: Identifiable, Codable {
       let controls = try await ControlCenter.shared.currentControls()
       notice =
         controls.contains { $0.kind == "fr.aristide.Memo.record" }
-        ? "Aris est ajouté au Centre de contrôle."
+        ? "Ari est ajouté au Centre de contrôle."
         : "Commande native non ajoutée. Les commandes créées via Raccourcis ne sont pas détectées ici."
     } catch { notice = "Centre de contrôle · " + error.localizedDescription }
   }
@@ -292,7 +292,7 @@ struct Take: Identifiable, Codable {
       }
       guard await AVCaptureDevice.requestAccess(for: .audio) else {
         report(
-          "Autorise le microphone pour Aris dans Réglages Système → Confidentialité et sécurité.")
+          "Autorise le microphone pour Ari dans Réglages Système → Confidentialité et sécurité.")
         return
       }
       var take = Take(title: plan?.title ?? (meeting ? "Réunion" : "Note vocale"))
@@ -600,11 +600,11 @@ struct Take: Identifiable, Codable {
           Journal.shared.newTask()
         }.keyboardShortcut("n")
         Button("Ajout rapide") { CapturePanel.shared.open() }.keyboardShortcut("n", modifiers: [.command, .shift])
-        Button("Réglages Aris") {
+        Button("Réglages Ari") {
           Desk.shared.show()
           Journal.shared.go(.settings)
         }.keyboardShortcut(",")
-        Button("Afficher Aris") { Desk.shared.show() }.keyboardShortcut("0")
+        Button("Afficher Ari") { Desk.shared.show() }.keyboardShortcut("0")
         Button("Démarrer ou arrêter la prise") { Desk.shared.toggle() }.keyboardShortcut("r")
       }
     }

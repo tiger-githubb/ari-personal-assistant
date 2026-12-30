@@ -1,7 +1,7 @@
 <div align="center">
-<img src="Companion/Design/Aris-Symbole.png" width="96" alt="">
+<img src="Companion/Design/Ari-Symbole.png" width="96" alt="">
 
-# Aris
+# Ari
 
 **A personal assistant for your Mac that turns what you say into tasks, ideas and memory.**
 
@@ -9,13 +9,13 @@
 
 ![Platform](https://img.shields.io/badge/macOS-26%2B%20·%20Apple%20Silicon-black)
 ![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-e8622c)
-[![Tests](https://github.com/tiger-githubb/aris-personal-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/tiger-githubb/aris-personal-assistant/actions/workflows/tests.yml)
+[![Tests](https://github.com/tiger-githubb/ari-personal-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/tiger-githubb/ari-personal-assistant/actions/workflows/tests.yml)
 
 </div>
 
-![Aris, the Today screen](docs/captures/aujourdhui.png)
+![Ari, the Today screen](docs/captures/aujourdhui.png)
 
-Record a thought or a meeting. Aris transcribes it on your Mac, suggests the tasks, ideas and people it heard, and adds only what you approve. Your recordings and transcripts stay on your computer.
+Record a thought or a meeting. Ari transcribes it on your Mac, suggests the tasks, ideas and people it heard, and adds only what you approve. Your recordings and transcripts stay on your computer.
 
 > The interface is in French. Transcription can use other languages. Translations are welcome.
 
@@ -26,7 +26,7 @@ Record a thought or a meeting. Aris transcribes it on your Mac, suggests the tas
 - **Add from anywhere.** ⇧⌥ Space opens a quick entry box. Type or dictate "appeler Camille demain 15h #Studio".
 - **Meetings.** Capture your microphone and the Mac's sound, and prepare with what you already know about the people involved.
 - **Right-click everything.** Every row has its actions, and deletions can be undone.
-- **Open to your agents.** The `aris` command lets a local AI agent read your day, add tasks and log its work. Notes and people stay closed until you allow access.
+- **Open to your agents.** The `ari` command lets a local AI agent read your day, add tasks and log its work. Notes and people stay closed until you allow access.
 - **Long-term memory, optional.** [The Brain](brain/README.md) builds sourced notes from your recordings and your local Claude Code and Codex sessions.
 
 | | |
@@ -41,8 +41,8 @@ Record a thought or a meeting. Aris transcribes it on your Mac, suggests the tas
 You need an Apple Silicon Mac with macOS 26 or later, and Xcode 27. Suggestions and summaries also need Apple Intelligence.
 
 ```sh
-git clone https://github.com/tiger-githubb/aris-personal-assistant.git
-cd aris-personal-assistant/Companion
+git clone https://github.com/tiger-githubb/ari-personal-assistant.git
+cd ari-personal-assistant/Companion
 ./build.sh demo
 ```
 
@@ -59,7 +59,7 @@ There is no prebuilt download yet. Without an Apple developer identity the app i
 Audio, transcription and suggestions are processed on the Mac. A few things can leave it, only if you turn them on or start them yourself:
 
 - naming the place of a recording sends the location to Apple Maps;
-- a cloud agent that uses the `aris` command sends what it reads to its provider;
+- a cloud agent that uses the `ari` command sends what it reads to its provider;
 - `brain codex-backfill` sends excerpts to OpenAI through your Codex account.
 
 Tell people before you record them, and get their consent.
@@ -68,7 +68,7 @@ Tell people before you record them, and get their consent.
 
 | Folder | Contents |
 | --- | --- |
-| [`Companion/`](Companion) | Mac app (SwiftUI), iPhone recorder, widget and `aris` command |
+| [`Companion/`](Companion) | Mac app (SwiftUI), iPhone recorder, widget and `ari` command |
 | [`brain/`](brain) | Memory engine in Python, standard library only |
 | [`taxonomies/`](taxonomies) | Template to describe your own projects |
 | [`tests/`](tests) | Engine and command tests |
@@ -77,6 +77,6 @@ Tell people before you record them, and get their consent.
 
 [PolyForm Noncommercial 1.0.0](LICENSE). The code is public, but this is not an "open source" license in the OSI sense, because commercial use is not allowed.
 
-- You may use, study, modify and share Aris for noncommercial purposes.
+- You may use, study, modify and share Ari for noncommercial purposes.
 - You must pass on the license and the credit lines in [NOTICE](NOTICE) with every copy or modified version.
 - You may not sell it or use it for a commercial purpose without a separate agreement with [Aristide KARBOU](https://github.com/tiger-githubb).

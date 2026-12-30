@@ -113,11 +113,30 @@ struct Term: Identifiable, Codable, Equatable {
   }
   func remove(_ term: Term) { write(terms.filter { $0.id != term.id }) }
 
+  /// Le nom de l'app, connu dès l'installation. « Aris » était son nom d'origine.
+  static let own = Term(right: "Ari", heard: ["Aris", "Arie", "Arri", "Hari"])
+  /// De vrais prénoms : corrigés seulement juste après « l'application », « l'assistant »…
+  private static let cousins = ["Harry", "Harris", "Haris", "Alice"]
+  /// Un proche ou un projet qui porte l'un de ces noms garde le sien.
+  private func ownName(_ text: String) -> String {
+    let written = Set(parts.map(plain))
+    var result = text
+    for heard in Self.own.heard where !written.contains(plain(heard)) {
+      result = Ear.replace(result, heard, by: Self.own.right)
+    }
+    for heard in Self.cousins where !written.contains(plain(heard)) {
+      result = result.replacingOccurrences(
+        of: "\\b((?:application|appli|app|assistante?)\\s+)" + heard + "\\b",
+        with: "$1" + Self.own.right, options: [.regularExpression, .caseInsensitive])
+    }
+    return result
+  }
+
   /// Les noms que la dictée doit connaître : dictionnaire, personnes et projets.
   var vocabulary: [String] {
     var seen = Set<String>()
     return
-      (terms.map(\.right) + Journal.shared.items(.person).map(\.title)
+      ([Self.own.right] + terms.map(\.right) + Journal.shared.items(.person).map(\.title)
       + Projects.shared.list.map(\.name)).filter { plain($0) != "moi" && seen.insert($0).inserted }
   }
   func real(_ word: String) -> Bool {
@@ -132,7 +151,7 @@ struct Term: Identifiable, Codable, Equatable {
   }
   /// Règles apprises, puis noms inconnus qui se prononcent comme un nom connu.
   func correct(_ text: String) -> String {
-    var result = text
+    var result = ownName(text)
     for (heard, right) in terms.flatMap({ t in t.heard.map { ($0, t.right) } }).sorted(by: {
       $0.0.count > $1.0.count
     }) { result = Ear.replace(result, heard, by: right) }
@@ -308,7 +327,7 @@ struct FixWord: View {
     VStack(alignment: .leading, spacing: 14) {
       Text("Corriger un mot").font(.headline)
       if !doubts.isEmpty {
-        Text("Aris n’est pas sûr de ces noms :").font(.callout).foregroundStyle(.secondary)
+        Text("Ari n’est pas sûr de ces noms :").font(.callout).foregroundStyle(.secondary)
         ScrollView(.horizontal, showsIndicators: false) {
           HStack {
             ForEach(doubts, id: \.self) { w in
@@ -321,7 +340,7 @@ struct FixWord: View {
           }
         }
       }
-      TextField("Aris a écrit", text: $heard).focused($focus, equals: 0)
+      TextField("Ari a écrit", text: $heard).focused($focus, equals: 0)
       TextField("Il faut écrire", text: $right).focused($focus, equals: 1).onSubmit(save)
       if !heard.isEmpty && !Ear.contains(take.transcript, heard) {
         Text("Ce mot n’est pas dans la transcription.").font(.callout).foregroundStyle(.secondary)
@@ -360,7 +379,7 @@ struct LexiconPage: View {
     VStack(alignment: .leading, spacing: 14) {
       Text("Dictionnaire").sectionTitle()
       Text(
-        "Les noms à bien écrire. Aris les apprend quand tu corriges une proposition ou une prise. Les personnes et les projets en font déjà partie."
+        "Les noms à bien écrire. Ari les apprend quand tu corriges une proposition ou une prise. Les personnes et les projets en font déjà partie."
       ).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       HStack {
         TextField("Bonne écriture", text: $right).onSubmit(add)
@@ -368,8 +387,14 @@ struct LexiconPage: View {
         Button("Ajouter", action: add).disabled(
           right.trimmingCharacters(in: .whitespaces).isEmpty)
       }.textFieldStyle(.roundedBorder)
-      if !lexicon.terms.isEmpty {
-        Panel {
+      Panel {
+        HStack {
+          Text(Lexicon.own.right).fontWeight(.medium)
+          Text("nom de l’app, toujours reconnu").foregroundStyle(.secondary)
+          Spacer()
+        }.padding(.horizontal, 14).padding(.vertical, 10)
+        if !lexicon.terms.isEmpty {
+          Divider().padding(.leading, 14)
           ForEach(lexicon.terms) { t in
             HStack {
               Text(t.right).fontWeight(.medium)

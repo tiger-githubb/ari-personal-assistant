@@ -10,4 +10,4 @@ Vault/
 taxonomies/*.json
 # Fichiers de maquette volumineux. Seul le symbole sert à la compilation.
 Companion/Design/*
-!Companion/Design/Aris-Symbole.png
+!Companion/Design/Ari-Symbole.png

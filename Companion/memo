@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Piloter Aris depuis ce Mac. Lecture directe, écriture confiée à l'app."""
+"""Piloter Ari depuis ce Mac. Lecture directe, écriture confiée à l'app."""
 import argparse
 import datetime as dt
 import json
@@ -10,7 +10,7 @@ import sys
 import time
 import uuid
 
-test = os.environ.get("ARIS_HOME")
+test = os.environ.get("ARI_HOME")
 base = (Path(test) if test else Path.home() / "Library/Application Support/The Brain") / "Memo"
 orders = base / "Ordres"
 epoch = 978307200
@@ -77,7 +77,7 @@ def send(action, **fields):
             show(result)
             sys.exit(0 if result["ok"] else 1)
         time.sleep(0.2)
-    show({"ok": True, "en_attente": True, "message": "Ordre déposé. Aris l'exécutera à son ouverture. Ne le renvoie pas."})
+    show({"ok": True, "en_attente": True, "message": "Ordre déposé. Ari l'exécutera à son ouverture. Ne le renvoie pas."})
 
 
 def task(t):
@@ -121,11 +121,11 @@ def mission(e):
 
 def allowed():
     if not load("Access.json", {}).get("notes"):
-        show({"ok": False, "message": "Lecture des notes et profils non autorisée. À activer dans Aris : Réglages, Mémoire et accès."})
+        show({"ok": False, "message": "Lecture des notes et profils non autorisée. À activer dans Ari : Réglages, Mémoire et accès."})
         sys.exit(1)
 
 
-parser = argparse.ArgumentParser(prog="aris", description=__doc__)
+parser = argparse.ArgumentParser(prog="ari", description=__doc__)
 commands = parser.add_subparsers(dest="action", required=True)
 
 

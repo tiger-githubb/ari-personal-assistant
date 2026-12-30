@@ -139,6 +139,7 @@ enum Sheet: Identifiable {
   @Published var history = [Page]()
   @Published var forward = [Page]()
   @Published var query = ""
+  // Nom d’origine du fichier, gardé pour lire les données existantes.
   private let file = root.appending(path: "Aris.json")
   private var writable = true
   init() {
@@ -527,8 +528,8 @@ struct MissionForm: View {
         Panel { SwitchRow("Inclure cet extrait", "quote.opening", $include) }
         ScrollView { Text(e.excerpt) }.frame(maxHeight: 124)
       }
-      Panel { SwitchRow("Suivre cette mission dans Aris", "paperplane", $track) }
-      Text("Dot la trouvera dans Aris à son prochain passage. Colle-la dans Dot pour la lancer tout de suite.")
+      Panel { SwitchRow("Suivre cette mission dans Ari", "paperplane", $track) }
+      Text("Dot la trouvera dans Ari à son prochain passage. Colle-la dans Dot pour la lancer tout de suite.")
         .foregroundStyle(.secondary)
       HStack {
         Spacer()

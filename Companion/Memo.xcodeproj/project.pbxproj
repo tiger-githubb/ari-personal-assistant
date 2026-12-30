@@ -20,7 +20,7 @@
 		37AC9AC1B52710FF03B5DE13 /* Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2362F26C43CEB6BF3E1A206 /* Transfer.swift */; };
 		49564F703B322067EBD746A5 /* Mobile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2044AD4E1730BFFC88A739 /* Mobile.swift */; };
 		4CE10DBDBA1FDEDE3BC05FC0 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4CE4E369E29E266934BD23BD /* Foundation.framework */; };
-		5C63FF75AAB2B97CC9ADDC6B /* Aris.swift in Sources */ = {isa = PBXBuildFile; fileRef = 406D5EEFF1D36A3929DC59DC /* Aris.swift */; };
+		5C63FF75AAB2B97CC9ADDC6B /* Ari.swift in Sources */ = {isa = PBXBuildFile; fileRef = 406D5EEFF1D36A3929DC59DC /* Ari.swift */; };
 		65E46770DA4E87110A894426 /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = D88C89B44EEDBCC77E7CB6F7 /* Views.swift */; };
 		76B4EE25F5E15A1D7B41930C /* Journal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 319E14184AC955CF84099F42 /* Journal.swift */; };
 		78FA0291244AD9FEBE684073 /* Widget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 683ACFAE0950E15937430FAD /* Widget.swift */; };
@@ -71,7 +71,7 @@
 		379704B6104E27F4BA1EDFB4 /* Capture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Capture.swift; path = Mac/Capture.swift; sourceTree = "<group>"; };
 		379704B6104E27F4BA1EDFB5 /* Daily.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Daily.swift; path = Mac/Daily.swift; sourceTree = "<group>"; };
 		379704B6104E27F4BA1EDFB6 /* Pilot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Pilot.swift; path = Mac/Pilot.swift; sourceTree = "<group>"; };
-		406D5EEFF1D36A3929DC59DC /* Aris.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Aris.swift; path = Mac/Aris.swift; sourceTree = "<group>"; };
+		406D5EEFF1D36A3929DC59DC /* Ari.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Ari.swift; path = Mac/Ari.swift; sourceTree = "<group>"; };
 		4CE4E369E29E266934BD23BD /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		57FD98AB52ECE2F69EF80DA7 /* Control.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Control.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		672940A6CFEE67F31902AE8E /* Memo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Memo.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -168,7 +168,7 @@
 				F2362F26C43CEB6BF3E1A206 /* Transfer.swift */,
 				683ACFAE0950E15937430FAD /* Widget.swift */,
 				1A2044AD4E1730BFFC88A739 /* Mobile.swift */,
-				406D5EEFF1D36A3929DC59DC /* Aris.swift */,
+				406D5EEFF1D36A3929DC59DC /* Ari.swift */,
 				319E14184AC955CF84099F42 /* Journal.swift */,
 				D88C89B44EEDBCC77E7CB6F7 /* Views.swift */,
 			);
@@ -313,7 +313,7 @@
 				9659216F706984CD1F43A0D9 /* Library.swift in Sources */,
 				F47DE566CFAA3CCC5C6D0DC7 /* Toggle.swift in Sources */,
 				37AC9AC1B52710FF03B5DE13 /* Transfer.swift in Sources */,
-				5C63FF75AAB2B97CC9ADDC6B /* Aris.swift in Sources */,
+				5C63FF75AAB2B97CC9ADDC6B /* Ari.swift in Sources */,
 				76B4EE25F5E15A1D7B41930C /* Journal.swift in Sources */,
 				65E46770DA4E87110A894426 /* Views.swift in Sources */,
 			);
@@ -534,7 +534,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				CODE_SIGN_ENTITLEMENTS = Mac/Aris.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Mac/Ari.entitlements;
 				INFOPLIST_FILE = Mac/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
@@ -556,7 +556,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				CODE_SIGN_ENTITLEMENTS = Mac/Aris.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Mac/Ari.entitlements;
 				INFOPLIST_FILE = Mac/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;

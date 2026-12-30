@@ -1,6 +1,6 @@
 # The Brain, le moteur de mémoire
 
-Facultatif : Aris fonctionne sans lui. Il lit des conversations et des
+Facultatif : Ari fonctionne sans lui. Il lit des conversations et des
 transcriptions locales, en tire des fiches sourcées et répond en ligne de commande.
 
 ## Installation
