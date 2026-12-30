@@ -1,0 +1,6 @@
+{
+  "name": "ari-site",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "npx cf@1 deploy public" }
+}

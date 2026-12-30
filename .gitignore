@@ -11,3 +11,7 @@ taxonomies/*.json
 # Fichiers de maquette volumineux. Seul le symbole sert à la compilation.
 Companion/Design/*
 !Companion/Design/Ari-Symbole.png
+
+# Site
+site/.cloudflare/
+site/node_modules/

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ari, l’assistant pour Mac qui transforme ta voix en tâches</title>
+<meta name="description" content="Dicte une phrase : Ari en tire le jour, l’heure, le projet et l’urgence. Transcription et propositions traitées sur ton Mac. Gratuit pour un usage non commercial.">
+<link rel="canonical" href="https://ari.aristidekarbou.me/">
+<meta property="og:title" content="Ari, l’assistant pour Mac qui transforme ta voix en tâches">
+<meta property="og:description" content="Dicte une phrase : Ari en tire le jour, l’heure, le projet et l’urgence.">
+<meta property="og:image" content="https://ari.aristidekarbou.me/assets/partage.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ff7a1a">
+<link rel="icon" href="assets/icone.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="nav wrap">
+  <a class="logo" href="#top"><img src="assets/icone.png" alt="" width="36" height="36">Ari</a>
+  <nav aria-label="Navigation">
+    <a href="#journee">L’app</a>
+    <a href="#donnees">Tes données</a>
+    <a href="#installer">Installation</a>
+    <a href="https://github.com/tiger-githubb/ari-personal-assistant">GitHub</a>
+  </nav>
+</header>
+
+<main id="contenu">
+<section class="hero" id="top">
+  <div class="wrap">
+    <h1>L’assistant pour Mac qui transforme ta voix en tâches</h1>
+    <div class="intro">
+      <p>Dicte une phrase comme elle te vient. Ari en tire le jour, l’heure, le projet et l’urgence, sans rien envoyer hors de ton Mac.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/tiger-githubb/ari-personal-assistant/releases/latest/download/Ari.dmg">Télécharger pour Mac</a>
+        <a class="link" href="https://github.com/tiger-githubb/ari-personal-assistant">Voir le code</a>
+      </div>
+      <p class="fine">Version 1.0, 2,4 Mo. macOS 26 et puce Apple. Gratuit pour un usage non commercial.</p>
+    </div>
+
+    <div class="demo" id="demo">
+      <div class="picks" role="group" aria-label="Choisir une phrase">
+        <button type="button" aria-pressed="true">Un appel</button>
+        <button type="button" aria-pressed="false">Une relance</button>
+        <button type="button" aria-pressed="false">Une réservation</button>
+      </div>
+      <div aria-live="polite">
+        <p class="said" id="said">« <mark class="when">Demain à 15 heures</mark>, <mark class="what">appeler Camille</mark> <mark class="where">pour le projet Studio</mark>, <mark class="flag">c’est urgent</mark>. »</p>
+        <div class="task" id="task">
+          <span class="ring" aria-hidden="true"></span>
+          <div>
+            <strong>Appeler Camille</strong>
+            <div class="chips"><span class="when">Demain 15:00</span><span class="where">Studio</span><span class="flag">Priorité</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="day" id="journee">
+  <div class="wrap">
+    <div class="head">
+      <h2>Ta journée sur un seul écran</h2>
+      <p>Tâches, rendez-vous et propositions à valider. Un clic droit agit sur chaque ligne, et une suppression s’annule.</p>
+    </div>
+    <img class="shot" src="assets/aujourdhui-clair.jpg" width="2200" height="1426" alt="Écran Aujourd’hui d’Ari : le point du matin, trois propositions à valider, les tâches du jour et l’agenda" loading="lazy">
+  </div>
+</section>
+
+<section class="meet" id="reunions">
+  <div class="wrap">
+    <div class="head">
+      <h2>Une réunion devient un résumé et des suites à donner</h2>
+      <p>Ari enregistre ton micro et le son du Mac, puis écrit la synthèse. Tu gardes les tâches, les idées et les personnes qui comptent.</p>
+    </div>
+    <img class="shot" src="assets/prise.jpg" width="2200" height="1426" alt="Enregistrement d’un point client : lecture audio, décisions, actions à suivre et participants" loading="lazy">
+  </div>
+</section>
+
+<section class="more" id="quotidien">
+  <div class="wrap split">
+    <div>
+      <h2>Trois gestes suffisent au quotidien</h2>
+      <dl>
+        <div><dt>Ajoute depuis n’importe où</dt><dd><kbd>⇧</kbd><kbd>⌥</kbd><kbd>Espace</kbd> ouvre une barre. Un second appui lance la dictée.</dd></div>
+        <div><dt>Choisis le projet quand il manque</dt><dd>Ari classe si c’est net. Sinon il demande « Quel projet ? » avec trois réponses.</dd></div>
+        <div><dt>Fais le point matin et soir</dt><dd>Tu vois ce qui t’attend, puis tu termines ou reportes ce qui reste.</dd></div>
+      </dl>
+    </div>
+    <div class="crop"><img src="assets/point.jpg" width="1200" height="1240" alt="Le point du matin : trois tâches, un bouton pour reporter à demain et un champ pour en ajouter" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="data" id="donnees">
+  <div class="wrap">
+    <h2>Tes enregistrements restent sur ton Mac</h2>
+    <div class="cols">
+      <div>
+        <h3>Traité sur place</h3>
+        <ul>
+          <li>L’audio et la transcription</li>
+          <li>Les résumés et les propositions, avec Apple Intelligence</li>
+          <li>Tes tâches, idées, notes et profils</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Sort seulement si tu l’actives</h3>
+        <ul>
+          <li>Ta position, envoyée à Apple Plans pour nommer un lieu</li>
+          <li>Ce que lit un agent en ligne, comme ChatGPT, si tu lui donnes la commande <code>ari</code></li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">Préviens les personnes que tu enregistres et demande leur accord.</p>
+  </div>
+</section>
+
+<section class="install" id="installer">
+  <div class="wrap">
+    <h2>Installation en trois étapes</h2>
+    <ol>
+      <li><h3>Glisse Ari dans Applications</h3><p>Ouvre <strong>Ari.dmg</strong> et dépose l’app dans le dossier.</p></li>
+      <li><h3>Ouvre Ari une première fois</h3><p>macOS le bloque, car cette version n’est pas validée par Apple.</p></li>
+      <li><h3>Autorise l’ouverture</h3><p>Réglages Système, Confidentialité et sécurité, puis <strong>Ouvrir quand même</strong>.</p></li>
+    </ol>
+    <div class="actions">
+      <a class="btn" href="https://github.com/tiger-githubb/ari-personal-assistant/releases/latest/download/Ari.dmg">Télécharger pour Mac</a>
+      <a class="link" href="https://github.com/tiger-githubb/ari-personal-assistant#build-from-source">Compiler depuis le code</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Ari est créé par <a href="https://github.com/tiger-githubb">Aristide KARBOU</a>. Tu peux l’utiliser, le modifier et le partager hors usage commercial, en citant l’auteur.</p>
+    <nav aria-label="Liens du projet">
+      <a href="https://github.com/tiger-githubb/ari-personal-assistant/blob/main/LICENSE">Licence</a>
+      <a href="https://github.com/tiger-githubb/ari-personal-assistant/blob/main/CONTRIBUTING.md">Contribuer</a>
+      <a href="https://github.com/tiger-githubb/ari-personal-assistant/issues">Signaler un problème</a>
+      <a href="https://github.com/tiger-githubb/ari-personal-assistant/releases">Versions</a>
+    </nav>
+  </div>
+</footer>
+<script src="assets/demo.js" defer></script>
+</body>
+</html>
