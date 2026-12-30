@@ -1,0 +1,6 @@
+[00:00:01] Mac : Bonjour, je vous appelle au sujet du devis pour la vitrine du magasin.
+[00:00:07] Micro : Oui bonjour Karim, je l'ai sous les yeux.
+[00:00:12] Mac : Le montant de 850 euros nous convient, mais il nous faut la livraison avant le 20 janvier.
+[00:00:20] Micro : D'accord pour le 20 janvier. Je vous envoie la facture d'acompte demain.
+[00:00:27] Mac : Parfait. De mon côté je vous envoie les photos du magasin ce soir.
+[00:00:34] Micro : Très bien, merci, bonne journée.

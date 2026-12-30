@@ -52,7 +52,7 @@ def take(title, days, hour, lines, summary, space="", items=(), meeting=False, p
     text = "\n".join(f"[00:00:{i * 6:02d}] {line}" for i, line in enumerate(lines))
     note = {"id": ident, "created": when(days, hour, 20), "title": title, "project": space,
             "audio": "Micro.m4a", "transcript": text if summary else "", "summary": summary,
-            "markers": [], "meeting": meeting, "people": list(people)}
+            "markers": [], "meeting": meeting, "nature": "work" if meeting else "notes", "people": list(people)}
     if summary:
         note["analysis"] = {"title": title, "failed": False, "items": [
             {"id": key(), "state": "pending", "detail": "", "format": "", "project": space,

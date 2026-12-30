@@ -296,6 +296,38 @@ struct Meeting: Identifiable, Equatable {
   }
 }
 
+extension Agenda {
+  /// Le rendez-vous à plusieurs le plus proche du début d'une prise.
+  func event(at date: Date) -> EKEvent? {
+    upcoming.filter { e in
+      !e.isAllDay && e.startDate.addingTimeInterval(-600) <= date && date <= e.endDate
+        && (e.callURL != nil || !Meeting(e).names.isEmpty || !MeetingFacts(Meeting(e)).guests.isEmpty)
+    }.min { abs($0.startDate.timeIntervalSince(date)) < abs($1.startDate.timeIntervalSince(date)) }
+  }
+}
+extension Meeting {
+  /// Un appel improvisé peut tomber pendant un autre rendez-vous : il faut un nom ou deux mots du titre.
+  func fits(_ transcript: String) -> Bool {
+    let first = names.compactMap { $0.split(separator: " ").first.map(String.init) }.filter { $0.count > 2 }
+    if (names + first).contains(where: { Analyst.contains(transcript, word: $0) }) { return true }
+    let words = Memory.subject(title)
+    return !words.isEmpty && words.intersection(terms(transcript)).count >= min(2, words.count)
+  }
+}
+extension Take {
+  @MainActor mutating func join(_ m: Meeting, sure: Bool) {
+    guard Desk.untitled(title) else { return }
+    guard sure else {
+      maybe = m.title
+      return
+    }
+    title = m.title
+    maybe = nil
+    let guests = MeetingFacts(m).guests.compactMap { $0.entry?.id }
+    people = (people ?? []) + guests.filter { !(people ?? []).contains($0) }
+  }
+}
+
 /// Ce que l'on sait déjà avant d'entrer en réunion.
 @MainActor struct MeetingFacts {
   struct Guest: Identifiable {

@@ -128,6 +128,24 @@ struct Detail: View {
                 Button(s) { desk.file(take.id, under: s) }
               }
             }.menuStyle(.borderlessButton).fixedSize()
+            if let nature = take.nature, !live {
+              Menu {
+                ForEach(Nature.allCases, id: \.self) { n in
+                  Button(n.label, systemImage: n == nature ? "checkmark" : n.icon) { desk.reclassify(take.id, as: n) }
+                    .disabled(n == nature)
+                }
+              } label: {
+                Label(nature.label, systemImage: nature.icon)
+              }.menuStyle(.borderlessButton).fixedSize().disabled(busy).help("Changer le type et refaire le compte rendu")
+            }
+            if let maybe = take.maybe, let event = Agenda.shared.event(at: take.created) {
+              Button("C’était « \(maybe) » ?") {
+                desk.update(take.id) {
+                  $0.title = "Réunion"
+                  $0.join(Meeting(event), sure: true)
+                }
+              }.buttonStyle(.plain).foregroundStyle(brand).lineLimit(1).help("Reprendre le titre et les participants de l’agenda")
+            }
             if let place = take.place {
               Label(place, systemImage: "location").lineLimit(1)
             }

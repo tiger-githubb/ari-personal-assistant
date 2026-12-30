@@ -80,8 +80,8 @@ extension Library {
     if !nearby.status.isEmpty { Text(nearby.status).textSelection(.enabled) }
     let filtered = desk.takes.filter { t in
       switch filter {
-      case "Réunions": return t.meeting == true || t.title == "Réunion"
-      case "Notes": return t.meeting != true && t.title != "Réunion"
+      case "Réunions": return t.exchange || t.title == "Réunion"
+      case "Notes": return !t.exchange && t.title != "Réunion"
       case "À traiter": return t.transcript.isEmpty || desk.jobs.contains(t.id)
       default: return true
       }
@@ -457,6 +457,7 @@ struct Preferences: View {
   @ObservedObject var desk = Desk.shared
   let filter: String
   @AppStorage("meeting") var meeting = false
+  @AppStorage("callOffer") var callOffer = true
   @AppStorage("appearance") var appearance = 0
   @AppStorage("language") var language = "fr-FR"
   @AppStorage("advance") var advance = 5
@@ -480,6 +481,8 @@ struct Preferences: View {
           Setting("Microphone", "mic") { MicrophonePicker().frame(maxWidth: 210) }
           Divider().padding(.leading, 43)
           SwitchRow("Inclure le son du Mac", "desktopcomputer", $meeting)
+          Divider().padding(.leading, 43)
+          SwitchRow("Proposer d’enregistrer les appels", "phone", $callOffer)
           Divider().padding(.leading, 43)
           Setting("Audio système", "speaker.wave.2") {
             Button(preparingAudio ? "En cours…" : "Vérifier l’accès") {

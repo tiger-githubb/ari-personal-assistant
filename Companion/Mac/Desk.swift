@@ -21,6 +21,11 @@ struct Take: Identifiable, Codable {
   var processing: Bool?
   var issue: String?
   var meeting: Bool?
+  /// Reconnue d'après les paroles, ou choisie par l'utilisateur.
+  var nature: Nature?
+  var natureChosen: Bool?
+  /// Rendez-vous à la même heure, sans preuve que l'échange lui correspond.
+  var maybe: String?
   var people: [UUID]?
   var speakers: [String: UUID]?
   var markers = [Int]()
@@ -28,6 +33,8 @@ struct Take: Identifiable, Codable {
   var place: String?
   /// Déjà transmise à The Brain : une correction la transmet à nouveau.
   var deposited: Bool?
+  /// Plusieurs personnes parlent. Tant que rien n'est analysé, la source audio sert d'indice.
+  var exchange: Bool { nature.map { $0 != .notes } ?? (meeting == true) }
   var folder: URL { root.appending(path: id.uuidString) }
   var tracks: [URL] {
     [audio, "Mac.m4a"].map { folder.appending(path: $0) }.filter {
@@ -111,7 +118,7 @@ struct Take: Identifiable, Codable {
     waiting.remove(id)
   }
   private var window: NSWindow?
-  private var work: Task<Void, Never>?
+  var work: Task<Void, Never>?
   var elapsed: Int { Int(selectedInput?.seconds ?? mic?.currentTime ?? 0) }
 
   override init() {
@@ -151,6 +158,7 @@ struct Take: Identifiable, Codable {
         if self.recording != nil { self.refresh() }
         if self.playing != nil && !self.players.contains(where: { $0.isPlaying }) { self.silence() }
         Agenda.shared.tick()
+        Calls.shared.tick()
       }
     }
     NSWorkspace.shared.notificationCenter.addObserver(
@@ -241,7 +249,7 @@ struct Take: Identifiable, Codable {
     Task { await toggleAndWait() }
   }
   /// Titre et participants d'une réunion préparée, pour sa prochaine prise.
-  private var planned: (title: String, people: [UUID])?
+  var planned: (title: String, people: [UUID])?
   func record(_ title: String, people: [UUID]) {
     guard recording == nil, !pending else { return }
     planned = (title, people)
@@ -285,6 +293,7 @@ struct Take: Identifiable, Codable {
       silence()
       let plan = planned
       planned = nil
+      Calls.shared.hide()
       let meeting = plan != nil || UserDefaults.standard.bool(forKey: "meeting")
       guard Dictation.shared.phase == .idle else {
         report("Termine la dictée avant de lancer un enregistrement.")
@@ -461,11 +470,15 @@ struct Take: Identifiable, Codable {
         Toast.shared.show("La transcription n’a pas abouti", "Voir") { Journal.shared.go(.note, id) }
         return
       }
+      if !lines.contains(where: { $0.text.hasPrefix("Mac : ") }) {
+        // Appel au haut-parleur : la piste du Mac est muette et le micro porte toutes les voix.
+        let bare = lines.map { p in
+          p.text.hasPrefix("Micro : ") ? Passage(seconds: p.seconds, text: String(p.text.dropFirst(8))) : p
+        }
+        update(id) { $0.transcript = Local.merge(bare) }
+      }
       await available(id)
-      let notes = await Local.digest(Local.merge(lines))
-      update(id) { $0.summary = notes }
-      await available(id)
-      await analyze(id)
+      await analyze(id, summarize: true)
       if Memory.installed, UserDefaults.standard.object(forKey: "brainAuto") as? Bool ?? true,
         let done = takes.first(where: { $0.id == id })
       {
@@ -547,7 +560,7 @@ struct Take: Identifiable, Codable {
     day.dateFormat = "yyyy-MM-dd"
     var fields = [
       "Titre: " + take.title, "Date: " + day.string(from: take.created),
-      "Type: " + (take.meeting == true ? "Réunion" : "Note vocale"),
+      "Type: " + (take.exchange ? "Réunion" : "Note vocale"),
     ]
     if !take.project.isEmpty { fields.append("Projet: " + take.project) }
     if !present.isEmpty {
@@ -564,7 +577,7 @@ struct Take: Identifiable, Codable {
       } else if text.hasPrefix("Mac : ") {
         text.removeFirst("Mac : ".count)
         speaker = speaker ?? (others.count == 1 ? name(others[0]) : nil)
-      } else if take.meeting != true {
+      } else if !take.exchange {
         speaker = speaker ?? me.map(name)
       }
       return "[" + stamp + "] " + (speaker.map { $0 + " : " } ?? "") + text

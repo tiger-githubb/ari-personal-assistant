@@ -601,13 +601,46 @@ extension Journal {
 
 extension Desk {
   static let generic = ["", "Note vocale", "Réunion", "Note iPhone", "Sans titre"]
+  static func untitled(_ title: String) -> Bool { generic.contains(title) || title.hasPrefix("Appel ") && title.hasSuffix(" en cours") }
+
+  /// L'utilisateur corrige la nature : le compte rendu est refait.
+  func reclassify(_ id: UUID, as nature: Nature) {
+    guard jobs.insert(id).inserted else { return }
+    update(id) {
+      $0.nature = nature
+      $0.natureChosen = true
+    }
+    let previous = work
+    work = Task(priority: .utility) {
+      await previous?.value
+      await analyze(id, summarize: true)
+      jobs.remove(id)
+    }
+  }
+  /// Projet, personnes et rendez-vous connus, pour mieux comprendre les paroles.
+  func backdrop(_ take: Take) -> Backdrop {
+    let project = take.project.isEmpty ? Guess.sure(take.transcript) ?? "" : take.project
+    let p = Projects.shared.find(project)
+    let present = Journal.shared.items(.person).filter { take.people?.contains($0.id) == true }.map(\.title)
+    let event = Agenda.shared.event(at: take.created).map(Meeting.init)
+    return Backdrop(
+      projects: Projects.shared.known, project: project,
+      about: [p?.about ?? "", (p?.hints ?? "").isEmpty ? "" : "mots courants : " + (p?.hints ?? "")]
+        .filter { !$0.isEmpty }.joined(separator: " ; "),
+      people: Array(Set(present + (event?.names ?? []))).sorted(), event: event?.title ?? "", date: take.created)
+  }
 
   /// Titre, projet et propositions. Une nouvelle analyse conserve les choix déjà faits.
-  func analyze(_ id: UUID) async {
+  func analyze(_ id: UUID, summarize: Bool = false) async {
     guard let take = takes.first(where: { $0.id == id }), !take.transcript.isEmpty else { return }
-    let fresh = await Analyst.run(
-      take.transcript, projects: Projects.shared.known, date: take.created)
+    let study = await Analyst.study(
+      take.transcript, backdrop(take), chosen: take.natureChosen == true ? take.nature : nil)
+    let fresh = study.analysis
     update(id) { t in
+      // Un échec complet ne remplace ni la nature ni un résumé déjà bon.
+      let lost = fresh.failed && fresh.items.isEmpty
+      if !lost || t.nature == nil { t.nature = study.nature }
+      if summarize && !lost || t.summary.isEmpty || t.nature != .notes && !lost { t.summary = study.summary }
       let settled = t.analysis?.items.filter { $0.state != .pending } ?? []
       var next = fresh
       next.items =
@@ -617,7 +650,10 @@ extension Desk {
         }
       if fresh.failed && fresh.items.isEmpty, let old = t.analysis { next.items = old.items }
       t.analysis = next
-      if Self.generic.contains(t.title), !fresh.title.isEmpty { t.title = fresh.title }
+      if t.nature != .notes, let event = Agenda.shared.event(at: t.created).map(Meeting.init) {
+        t.join(event, sure: event.fits(t.transcript))
+      }
+      if Self.untitled(t.title), !fresh.title.isEmpty { t.title = fresh.title }
       // Un projet cité au passage ne classe pas toute la prise.
       let work = fresh.items.filter { $0.kind != .person }
       let labels = Dictionary(grouping: work.filter { !$0.project.isEmpty }, by: \.project)
@@ -634,7 +670,7 @@ extension Desk {
           t.analysis?.items[i].project = t.project
         }
       }
-      if t.meeting != true, let me = Journal.shared.me, !(t.people ?? []).contains(me.id) {
+      if !t.exchange, let me = Journal.shared.me, !(t.people ?? []).contains(me.id) {
         t.people = (t.people ?? []) + [me.id]
       }
     }
@@ -701,6 +737,7 @@ extension Desk {
       var r = Reminder(name: title, due: .distantFuture, source: take.id)
       r.plan(item.due, item.timed)
       r.space = item.project.isEmpty ? nil : item.project
+      if item.waiting == true { r.waiting = true }
       r.notes = item.start.map { take.passage($0) } ?? ""
       saved = Agenda.shared.put(r)
     case .idea:

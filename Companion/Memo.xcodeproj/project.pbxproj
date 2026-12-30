@@ -16,6 +16,8 @@
 		34995FCBB7B2D42CA01985A4 /* Capture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 379704B6104E27F4BA1EDFB4 /* Capture.swift */; };
 		34995FCBB7B2D42CA01985A5 /* Daily.swift in Sources */ = {isa = PBXBuildFile; fileRef = 379704B6104E27F4BA1EDFB5 /* Daily.swift */; };
 		34995FCBB7B2D42CA01985A6 /* Pilot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 379704B6104E27F4BA1EDFB6 /* Pilot.swift */; };
+		CC7A5AB821B04F73A2A51147 /* Calls.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFA45FC0E5BFC6256905EB94 /* Calls.swift */; };
+		C8DDEF294D7F17E672D30150 /* Exchange.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82873A5B1D720E56EE4FC28E /* Exchange.swift */; };
 		351C135E0DDE707944D4B779 /* Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2362F26C43CEB6BF3E1A206 /* Transfer.swift */; };
 		37AC9AC1B52710FF03B5DE13 /* Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2362F26C43CEB6BF3E1A206 /* Transfer.swift */; };
 		49564F703B322067EBD746A5 /* Mobile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2044AD4E1730BFFC88A739 /* Mobile.swift */; };
@@ -71,6 +73,8 @@
 		379704B6104E27F4BA1EDFB4 /* Capture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Capture.swift; path = Mac/Capture.swift; sourceTree = "<group>"; };
 		379704B6104E27F4BA1EDFB5 /* Daily.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Daily.swift; path = Mac/Daily.swift; sourceTree = "<group>"; };
 		379704B6104E27F4BA1EDFB6 /* Pilot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Pilot.swift; path = Mac/Pilot.swift; sourceTree = "<group>"; };
+		EFA45FC0E5BFC6256905EB94 /* Calls.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Calls.swift; path = Mac/Calls.swift; sourceTree = "<group>"; };
+		82873A5B1D720E56EE4FC28E /* Exchange.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Exchange.swift; path = Mac/Exchange.swift; sourceTree = "<group>"; };
 		406D5EEFF1D36A3929DC59DC /* Ari.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Ari.swift; path = Mac/Ari.swift; sourceTree = "<group>"; };
 		4CE4E369E29E266934BD23BD /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		57FD98AB52ECE2F69EF80DA7 /* Control.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Control.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -162,6 +166,8 @@
 				379704B6104E27F4BA1EDFB4 /* Capture.swift */,
 				379704B6104E27F4BA1EDFB5 /* Daily.swift */,
 				379704B6104E27F4BA1EDFB6 /* Pilot.swift */,
+				EFA45FC0E5BFC6256905EB94 /* Calls.swift */,
+				82873A5B1D720E56EE4FC28E /* Exchange.swift */,
 				78ABE6E46E60DCF3E52CFB03 /* Desk.swift */,
 				1268BB7EEF5932A77B03541E /* Library.swift */,
 				92BEC2692DC876B7B176CC0A /* Toggle.swift */,
@@ -309,6 +315,8 @@
 				34995FCBB7B2D42CA01985A4 /* Capture.swift in Sources */,
 				34995FCBB7B2D42CA01985A5 /* Daily.swift in Sources */,
 				34995FCBB7B2D42CA01985A6 /* Pilot.swift in Sources */,
+				CC7A5AB821B04F73A2A51147 /* Calls.swift in Sources */,
+				C8DDEF294D7F17E672D30150 /* Exchange.swift in Sources */,
 				B04F0B194DB0047C9488AF96 /* Desk.swift in Sources */,
 				9659216F706984CD1F43A0D9 /* Library.swift in Sources */,
 				F47DE566CFAA3CCC5C6D0DC7 /* Toggle.swift in Sources */,

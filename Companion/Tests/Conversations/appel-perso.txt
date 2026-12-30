@@ -1,0 +1,4 @@
+[00:00:01] Micro : Allô maman, ça va ? Oui ça va et toi ? Ça va, un peu fatigué.
+[00:00:09] Micro : Ta tante est sortie de l'hôpital hier, elle se repose à la maison. Ah tant mieux.
+[00:00:18] Micro : On mange ensemble dimanche ? Oui, dimanche à 13 heures chez toi. Tu peux ramener un gâteau ? Oui je ramène un gâteau au chocolat.
+[00:00:30] Micro : Bon je te laisse, bisous. Bisous mon grand.

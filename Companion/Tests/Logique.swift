@@ -107,6 +107,57 @@ import Foundation
     check("projet complété sans doublon", Projects.shared.list.filter { $0.name == "Atelier" }.count == 1 && Projects.shared.find("Atelier")?.hints == atelier.hints)
     let brainList = #"[{"id":"open-carte","nom":"Open carte","entendu":[],"jours":4,"dernier":"2030-01-02","mots":["reseau"]},{"id":"x","nom":"ATELIER","entendu":[],"jours":1,"dernier":"","mots":[]}]"#
     Projects.shared.adopt(try! JSONDecoder().decode([Memory.Known].self, from: Data(brainList.utf8)))
+    // Ce qu'un enregistrement est, d'après les paroles.
+    func file(_ name: String) -> String {
+      (try? String(contentsOfFile: "Tests/Conversations/\(name).txt", encoding: .utf8)) ?? ""
+    }
+    check("un appel se reconnaît aux réponses", Analyst.replies(file("appel-travail")) >= 3 && Analyst.replies(file("appel-perso")) >= 3)
+    check("penser à voix haute n'est pas un appel", !file("voix-haute").isEmpty && Analyst.replies(file("voix-haute")) == 0)
+    check("deux pistes qui parlent", Analyst.twoSided(file("appel-deux-pistes")) && !Analyst.twoSided(file("appel-travail")))
+    // Les chiffres d'un compte rendu ont été prononcés.
+    let heardNumbers = "Après douze jours il reste un seul inscrit. On a envoyé trois mille cartons."
+    check("nombres en lettres", Analyst.supported("On a envoyé 3 000 cartons.", by: heardNumbers))
+    check("nombre inventé", !Analyst.supported("On a envoyé 5000 cartons.", by: heardNumbers))
+    check("proportion inventée", !Analyst.supported("Il reste un inscrit sur douze après douze jours.", by: heardNumbers))
+    check("pourcentage inventé", !Analyst.supported("Après 12 jours, il reste 12 % des inscrits.", by: heardNumbers))
+    // Un mot mal reconnu en début de phrase ne devient pas quelqu'un.
+    check("faux prénom écarté", !Analyst.addressed("Boran", in: "C'est utile. Boran arrose le jardin.", known: []))
+    check("prénom interpellé", Analyst.addressed("Inès", in: "Attends, Inès, je te rappelle.", known: []) && Analyst.addressed("Camille", in: "Camille arrive.", known: ["Camille Durand"]))
+    check("doute reconnu", Analyst.doubtful("Je sais pas pour les autres villes") && !Analyst.doubtful("Je sais pas comment t'expliquer"))
+    check("avis opposé reconnu", Analyst.opposing("Oui mais je ne suis pas sûre que ce soit la page") && !Analyst.opposing("D'accord pour le 20 janvier"))
+    check("avis reformulé", Analyst.opinion("Je pense qu'on doit repeindre la façade") == "on doit repeindre la façade" && Analyst.spoken("Ce qui me surprend, c'est ça") && !Analyst.spoken("La page est trop longue"))
+    check("promesse de l'autre", Analyst.promised("Mac : je vous envoie les photos") && !Analyst.promised("Mac : tu peux m'envoyer le devis, j'attends") && !Analyst.promised("Micro : je t'envoie le devis"))
+    let rows = [Sentence(text: "Je vais refaire la maquette demain.", start: 1), Sentence(text: "D'accord.", start: 2), Sentence(text: "Oui.", start: 3), Sentence(text: "Et toi tu testes le formulaire de contact.", start: 4)]
+    let jobs = RawActions(tasks: [RawTask(title: "Tester le formulaire de contact", when: "demain", line: 4)], people: [])
+    check("la date reste à sa tâche", Analyst.actions(jobs, rows, projects: [], date: noon).first?.due == nil)
+    check("rubriques vides masquées", Analyst.report([("Décisions", []), ("Constats", ["Un fait."])]) == "**Constats**\n- Un fait.")
+    // L'agenda aide seulement si l'échange lui correspond.
+    let lunch = Meeting(id: "a", title: "Point budget avec Mathilde", date: noon, names: ["Mathilde Roy"])
+    check("rendez-vous reconnu", lunch.fits("Bonjour Mathilde, on regarde les chiffres ?"))
+    check("appel improvisé pendant un rendez-vous", !lunch.fits("Salut Nora, je t'appelle pour la livraison."))
+    var call = Take(title: "Réunion")
+    call.join(lunch, sure: false)
+    check("rendez-vous proposé, pas imposé", call.title == "Réunion" && call.maybe == lunch.title)
+    call.join(lunch, sure: true)
+    check("titre de l'agenda", call.title == lunch.title && call.maybe == nil)
+    // Un appel sur le Mac est proposé une fois, jamais pendant une prise.
+    let calls = Calls.shared
+    calls.observe("WhatsApp", recording: nil)
+    check("un essai de micro ne suffit pas", !calls.visible)
+    calls.observe("WhatsApp", recording: nil)
+    check("appel proposé", calls.visible && calls.app == "WhatsApp" && desk.recording == nil)
+    calls.hide()
+    calls.observe("WhatsApp", recording: nil)
+    check("une seule proposition par appel", !calls.visible)
+    for _ in 0..<3 { calls.observe(nil, recording: nil) }
+    for _ in 0..<3 { calls.observe("Zoom", recording: UUID()) }
+    check("rien pendant une prise", !calls.visible)
+    for _ in 0..<3 { calls.observe(nil, recording: nil) }
+    check("apps reconnues", Calls.name("net.whatsapp.WhatsApp") == "WhatsApp" && Calls.name("com.google.Chrome.helper") == "Chrome" && Calls.name("com.apple.Music") == nil)
+    // Une ancienne prise, sans nature, se relit toujours.
+    let old = #"{"id":"5705DEB4-BBA0-4A9C-918C-F131092BF535","created":0,"title":"Ancienne","project":"","audio":"Micro.m4a","transcript":"","summary":"","meeting":true,"markers":[]}"#
+    check("ancienne prise lisible", (try? JSONDecoder().decode(Take.self, from: Data(old.utf8)))?.exchange == true)
+
     check("import sans doublon", Projects.shared.find("Open carte")?.hints == "reseau" && Projects.shared.list.filter { plain($0.name) == "atelier" }.count == 1)
     for name in ["Atelier", "Carte", "Open carte"] { Projects.shared.find(name).map(Projects.shared.remove) }
     if let id = answer.id, let t = Agenda.shared.tasks.first(where: { $0.id == id }) { Agenda.shared.remove(t) }

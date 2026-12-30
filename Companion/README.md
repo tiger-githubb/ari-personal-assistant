@@ -5,6 +5,11 @@ Ari s’ouvre sur Aujourd’hui. Les données restent dans `~/Library/Applicatio
 ## De la voix aux actions
 
 - Après la transcription, le modèle Apple installé sur le Mac propose un titre, des tâches, des idées et des personnes. Rien n’est ajouté sans validation : « Tout garder », ou ✓ et ✕ ligne par ligne, dans la prise ou dans Aujourd’hui. Chaque ligne se corrige sur place : texte, type, date, format et projet. Un message permet d’annuler pendant quelques secondes. Le modèle peut se tromper ou oublier un élément.
+- Il n’y a pas de mode à choisir. Après la transcription, Ari reconnaît une note à voix haute, un échange de travail ou un échange personnel. Un échange de travail donne un compte rendu : constats, décisions, points débattus, à faire, questions ouvertes. Un échange personnel tient en deux phrases et ce qu’il ne faut pas oublier. Les rubriques vides ne s’affichent pas. Le type se change au-dessus de la prise, et le compte rendu est refait.
+- Dans un compte rendu, un chiffre qui n’a pas été prononcé est écarté. Si le modèle le reformule mal, Ari cite la phrase et son minutage. Le modèle peut encore se tromper sur le reste.
+- Si un rendez-vous à plusieurs a lieu au même moment et que l’échange en parle, la prise reprend son titre et ses participants. Sinon Ari demande « C’était… ? » sans rien changer.
+- Quand une app d’appel du Mac (WhatsApp, FaceTime, Zoom, Teams, navigateur…) utilise le micro et le son, Ari propose d’enregistrer. Il n’enregistre jamais seul et n’écoute rien pour le savoir. Un appel passé sur le téléphone n’est pas détecté : le mettre sur haut-parleur près du Mac et lancer la prise. Les voix ne sont alors pas séparées. Se coupe dans Réglages › Audio.
+- macOS refuse parfois son modèle pendant quelques minutes. Ari attend et réessaie.
 - Corriger un nom dans une proposition l’apprend au dictionnaire et le remplace partout : prises, tâches, fiches et dépôt The Brain. Si le mot remplacé existe en français, Ari demande avant de le retenir. Dans une prise, « Corriger un mot » liste les noms incertains. Le dictionnaire se gère dans les réglages. Il connaît déjà « Ari » : « Aris » ou « Arri » sont corrigés partout, « Harry », « Harris » ou « Alice » seulement après « l’application » ou « l’assistant ». La sortie brute reste dans passages.json.
 - Après une note vocale, Ari revient sur Aujourd’hui, où les propositions arrivent. Une prise avec le son du Mac reste ouverte.
 - Une échéance n’est proposée que si elle a été prononcée. Un titre saisi à la main n’est jamais remplacé.
@@ -77,6 +82,6 @@ Autre possibilité sans installer Mobile, partager une note de Dictaphone par Ai
 
 ## Compilation
 
-`./build.sh demo` ouvre une copie séparée avec des données fictives. La variable `ARI_HOME` fait pointer l’app et la commande `ari` vers un autre dossier de données. `Tests/run.sh` lance les tests de l’app, `Tests/captures.sh` refait les images de `docs/captures`.
+`./build.sh demo` ouvre une copie séparée avec des données fictives. La variable `ARI_HOME` fait pointer l’app et la commande `ari` vers un autre dossier de données. `Tests/run.sh` lance les tests de l’app, `Tests/modele.sh` montre ce que le modèle Apple tire de conversations inventées, `Tests/captures.sh` refait les images de `docs/captures`.
 
 Depuis ce dossier avec Xcode 27 ou ultérieur et les SDK correspondants, lancer `./build.sh` pour macOS, `./build.sh install` pour compiler et installer dans le compte courant, ou `./build.sh mobile` pour compiler sans signature iOS. Quitter Ari avant une réinstallation. Le script réutilise la signature Apple Development de la version installée pour conserver les autorisations. La variable MEMO_SIGN_IDENTITY permet de sélectionner une identité locale. Sans identité disponible, le script utilise une signature ad hoc et macOS peut redemander les autorisations.
