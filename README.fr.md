@@ -30,9 +30,19 @@ Enregistre une pensée ou une réunion. Ari la transcrit sur ton Mac, propose le
 
 <sub>Les noms et les données de ces images sont fictifs.</sub>
 
-## Essayer
+## Installer
 
-Il faut un Mac Apple Silicon sous macOS 26 ou plus récent, et Xcode 27. Les propositions et les synthèses demandent aussi Apple Intelligence.
+Il faut un Mac Apple Silicon sous macOS 26 ou plus récent. Les propositions et les synthèses demandent aussi Apple Intelligence.
+
+1. Télécharge [Ari.dmg](https://github.com/tiger-githubb/ari-personal-assistant/releases/latest/download/Ari.dmg) et glisse Ari dans Applications.
+2. Ouvre Ari. macOS le bloque, car cette version n’est pas validée par Apple.
+3. Va dans Réglages Système → Confidentialité et sécurité et clique **Ouvrir quand même**.
+
+Le téléchargement contient seulement l’app Mac. La commande `ari` et le moteur de mémoire s’installent depuis le code.
+
+## Compiler soi-même
+
+Il faut Xcode 27.
 
 ```sh
 git clone https://github.com/tiger-githubb/ari-personal-assistant.git
@@ -46,7 +56,7 @@ Une copie séparée s’ouvre avec des données d’exemple. Pour installer la v
 ./build.sh install
 ```
 
-Il n’y a pas encore de version prête à télécharger. Sans identité de développeur Apple, l’app est signée localement : macOS peut redemander les autorisations après une mise à jour. L’enregistreur iPhone s’installe depuis Xcode, voir le [guide](Companion/README.md#iphone).
+Sans identité de développeur Apple, l’app est signée localement : macOS peut redemander les autorisations après une mise à jour. L’enregistreur iPhone s’installe depuis Xcode, voir le [guide](Companion/README.md#iphone).
 
 ## Confidentialité
 

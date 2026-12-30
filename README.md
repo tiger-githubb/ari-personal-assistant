@@ -36,9 +36,19 @@ Record a thought or a meeting. Ari transcribes it on your Mac, suggests the task
 
 <sub>All names and data in these images are fictional.</sub>
 
-## Try it
+## Install
 
-You need an Apple Silicon Mac with macOS 26 or later, and Xcode 27. Suggestions and summaries also need Apple Intelligence.
+You need an Apple Silicon Mac with macOS 26 or later. Suggestions and summaries also need Apple Intelligence.
+
+1. Download [Ari.dmg](https://github.com/tiger-githubb/ari-personal-assistant/releases/latest/download/Ari.dmg) and drag Ari to Applications.
+2. Open Ari. macOS blocks it, because this version is not notarized by Apple.
+3. Go to System Settings → Privacy & Security and click **Open Anyway**.
+
+The download contains the Mac app only. The `ari` command and the memory engine are installed from the source.
+
+## Build from source
+
+You need Xcode 27.
 
 ```sh
 git clone https://github.com/tiger-githubb/ari-personal-assistant.git
@@ -52,7 +62,7 @@ This opens a separate copy filled with sample data. To install the real app:
 ./build.sh install
 ```
 
-There is no prebuilt download yet. Without an Apple developer identity the app is signed locally, so macOS may ask for permissions again after an update. The iPhone recorder is installed from Xcode, as described in the [guide](Companion/README.md#iphone).
+Without an Apple developer identity the app is signed locally, so macOS may ask for permissions again after an update. The iPhone recorder is installed from Xcode, as described in the [guide](Companion/README.md#iphone).
 
 ## Privacy
 
