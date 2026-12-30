@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Piloter Aris depuis ce Mac. Lecture directe, écriture confiée à l'app."""
+import argparse
+import datetime as dt
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import uuid
+
+test = os.environ.get("ARIS_HOME")
+base = (Path(test) if test else Path.home() / "Library/Application Support/The Brain") / "Memo"
+orders = base / "Ordres"
+epoch = 978307200
+STATES = ["À transmettre", "En cours", "En attente", "Programmé", "À lire", "Terminé"]
+
+
+def load(name, default):
+    path = base / name
+    return json.loads(path.read_text()) if path.exists() else default
+
+
+def local(seconds):
+    return dt.datetime.fromtimestamp(seconds + epoch).astimezone()
+
+
+def show(value):
+    print(json.dumps(value, ensure_ascii=False, indent=2))
+
+
+def moment(text):
+    """AAAA-MM-JJ, ou AAAA-MM-JJTHH:MM en heure locale du Mac."""
+    try:
+        when = dt.datetime.fromisoformat(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError("date attendue : AAAA-MM-JJ ou AAAA-MM-JJTHH:MM")
+    timed = "T" in text or " " in text.strip()
+    if not timed:
+        when = when.replace(hour=12)
+    return {"due": when.timestamp() - epoch, "timed": timed}
+
+
+def identifier(text):
+    try:
+        return str(uuid.UUID(text)).upper()
+    except ValueError:
+        raise argparse.ArgumentTypeError("identifiant invalide")
+
+
+def title(text):
+    if not text.strip() or len(text) > 300:
+        raise argparse.ArgumentTypeError("titre requis, 300 caractères maximum")
+    return text
+
+
+def send(action, **fields):
+    os.umask(0o077)
+    orders.mkdir(parents=True, exist_ok=True)
+    key = str(uuid.uuid4()).upper()
+    order = {k: v for k, v in fields.items() if v is not None}
+    tmp = orders / (key + ".tmp")
+    tmp.write_text(json.dumps(dict(order, id=key, action=action), ensure_ascii=False))
+    tmp.rename(orders / (key + ".json"))
+    if not test:
+        # Rouvrir une app déjà lancée la ramènerait devant la personne.
+        running = subprocess.run(["pgrep", "-x", "-U", str(os.getuid()), "Memo"], capture_output=True).returncode == 0
+        if not running:
+            subprocess.run(["open", "-g", "-b", "fr.aristide.Memo", "--args", "--discret"], check=False)
+    answer = orders / (key + ".done")
+    limit = time.monotonic() + 12
+    while time.monotonic() < limit:
+        if answer.exists():
+            result = json.loads(answer.read_text())
+            answer.unlink(missing_ok=True)
+            show(result)
+            sys.exit(0 if result["ok"] else 1)
+        time.sleep(0.2)
+    show({"ok": True, "en_attente": True, "message": "Ordre déposé. Aris l'exécutera à son ouverture. Ne le renvoie pas."})
+
+
+def task(t):
+    row = {"id": t["id"], "titre": t["name"], "terminée": t["done"]}
+    row["échéance"] = None if t.get("noDate") else (
+        local(t["due"]).date().isoformat() if t.get("allDay") else local(t["due"]).isoformat(timespec="minutes"))
+    for key, name in (("space", "projet"), ("notes", "notes"), ("priority", "prioritaire"), ("waiting", "en_pause"), ("steps", "étapes")):
+        if t.get(key):
+            row[name] = t[key]
+    return row
+
+
+def tasks(when):
+    now = dt.datetime.now().astimezone()
+    rows = sorted(load("Tasks.json", []), key=lambda t: t["due"])
+    if when == "terminees":
+        return [task(t) for t in rows if t["done"]]
+    rows = [t for t in rows if not t["done"]]
+    if when == "sans-date":
+        return [task(t) for t in rows if t.get("noDate")]
+    if when != "ouvertes":
+        rows = [t for t in rows if not t.get("noDate") and not t.get("waiting")]
+        day = now.date() + dt.timedelta(days=when == "demain")
+        if when == "retard":
+            rows = [t for t in rows if local(t["due"]).date() < day]
+        else:
+            rows = [t for t in rows if local(t["due"]).date() == day]
+    return [task(t) for t in rows]
+
+
+def entries(kind):
+    return [e for e in load("Aris.json", []) if e["kind"] == kind]
+
+
+def mission(e):
+    return {
+        "id": e["id"], "titre": e["title"], "consigne": e["body"], "statut": e["status"], "résultat": e["result"],
+        "activité": [{"date": local(s["date"]).isoformat(timespec="minutes"), "texte": s["text"]} for s in e.get("log") or []],
+    }
+
+
+def allowed():
+    if not load("Access.json", {}).get("notes"):
+        show({"ok": False, "message": "Lecture des notes et profils non autorisée. À activer dans Aris : Réglages, Mémoire et accès."})
+        sys.exit(1)
+
+
+parser = argparse.ArgumentParser(prog="aris", description=__doc__)
+commands = parser.add_subparsers(dest="action", required=True)
+
+
+def command(name, text):
+    return commands.add_parser(name, help=text, description=text)
+
+
+def details(p):
+    p.add_argument("--note", help="Précisions")
+    p.add_argument("--projet", help="Un projet existant")
+
+
+command("jour", "Le point : retard, aujourd'hui, demain et missions en cours")
+p = command("list", "Lister les tâches")
+p.add_argument("--quand", default="ouvertes", choices=["ouvertes", "aujourdhui", "demain", "retard", "sans-date", "terminees"])
+p = command("add", "Ajouter une tâche")
+p.add_argument("title", type=title)
+p.add_argument("--at", type=moment, help="AAAA-MM-JJ, ou AAAA-MM-JJTHH:MM en heure locale")
+p.add_argument("--prioritaire", action="store_true", default=None)
+details(p)
+p = command("update", "Modifier une tâche")
+p.add_argument("id", type=identifier)
+p.add_argument("--titre", type=title)
+p.add_argument("--at", type=moment)
+p.add_argument("--sans-date", action="store_true", default=None)
+p.add_argument("--prioritaire", action=argparse.BooleanOptionalAction)
+details(p)
+for name, text in (("done", "Terminer une tâche"), ("reopen", "Rouvrir une tâche")):
+    command(name, text).add_argument("id", type=identifier)
+command("projets", "Lister les projets")
+command("idees", "Lister les idées")
+p = command("idee", "Ajouter une idée")
+p.add_argument("title", type=title)
+p.add_argument("--format", help="Par exemple TikTok, Article, Post LinkedIn")
+details(p)
+command("missions", "Lister les missions confiées à Dot et leur activité")
+p = command("mission", "Déclarer un travail commencé")
+p.add_argument("title", type=title)
+details(p)
+p = command("suivi", "Noter l'avancement d'une mission")
+p.add_argument("id", type=identifier)
+p.add_argument("--statut", choices=STATES)
+p.add_argument("--note", help="Ce qui vient d'être fait, en une phrase")
+p.add_argument("--resultat", help="Résultat ou lien")
+command("personnes", "Lister les profils, si la lecture est autorisée")
+command("notes", "Lister les enregistrements, si la lecture est autorisée")
+command("note", "Lire un enregistrement, si la lecture est autorisée").add_argument("id", type=identifier)
+a = parser.parse_args()
+
+if a.action == "jour":
+    show({
+        "maintenant": dt.datetime.now().astimezone().isoformat(timespec="minutes"),
+        "retard": tasks("retard"), "aujourdhui": tasks("aujourdhui"), "demain": tasks("demain"),
+        "missions": [mission(e) for e in entries("Mission Dot") if e["status"] != "Terminé"],
+    })
+elif a.action == "list":
+    show(tasks(a.quand))
+elif a.action == "add":
+    send("task.add", title=a.title, note=a.note, project=a.projet, priority=a.prioritaire, **(a.at or {}))
+elif a.action == "update":
+    if a.at and a.sans_date:
+        parser.error("--at et --sans-date s'excluent")
+    send("task.update", target=a.id, title=a.titre, note=a.note, project=a.projet, priority=a.prioritaire,
+         undated=a.sans_date, **(a.at or {}))
+elif a.action in ("done", "reopen"):
+    send("task." + a.action, target=a.id)
+elif a.action == "projets":
+    show([{"nom": p["name"], "description": p.get("about", "")} for p in load("Projects.json", [
+        {"name": "Travail"}, {"name": "Personnel"}])])
+elif a.action == "idees":
+    show([{"id": e["id"], "titre": e["title"], "détail": e["body"], "format": e.get("format"), "projet": e["space"]} for e in entries("Idée")])
+elif a.action == "idee":
+    send("idea.add", title=a.title, note=a.note, project=a.projet, format=a.format)
+elif a.action == "missions":
+    show([mission(e) for e in entries("Mission Dot")])
+elif a.action == "mission":
+    send("mission.start", title=a.title, note=a.note, project=a.projet)
+elif a.action == "suivi":
+    if not (a.statut or a.note or a.resultat):
+        parser.error("indique --statut, --note ou --resultat")
+    send("mission.update", target=a.id, status=a.statut, note=a.note, result=a.resultat)
+elif a.action == "personnes":
+    allowed()
+    show([{"nom": e["title"], "profil": e["body"], "projet": e["space"],
+           "faits": [m["text"] for m in e.get("mentions") or [] if m.get("text")]} for e in entries("Personne")])
+else:
+    allowed()
+    takes = []
+    for path in base.glob("*/Note.json"):
+        t = json.loads(path.read_text())
+        takes.append((t["created"], t))
+    takes.sort(key=lambda pair: -pair[0])
+    if a.action == "notes":
+        show([{"id": t["id"], "titre": t["title"], "date": local(c).isoformat(timespec="minutes"), "résumé": t["summary"]} for c, t in takes[:50]])
+    else:
+        found = [t for _, t in takes if t["id"] == a.id]
+        if not found:
+            show({"ok": False, "message": "Enregistrement introuvable"})
+            sys.exit(1)
+        show({"titre": found[0]["title"], "résumé": found[0]["summary"], "transcription": found[0]["transcript"]})

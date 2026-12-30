@@ -1,0 +1,13 @@
+__pycache__/
+.ruff_cache/
+.DS_Store
+*.sqlite*
+*.log
+local.json
+config.json
+Vault/
+# Taxonomies personnelles : chaque installation garde les siennes.
+taxonomies/*.json
+# Fichiers de maquette volumineux. Seul le symbole sert à la compilation.
+Companion/Design/*
+!Companion/Design/Aris-Symbole.png

@@ -1,0 +1,22 @@
+{
+  "project": "studio",
+  "title": "Studio",
+  "aliases": ["studio", "le studio"],
+  "themes": [
+    {
+      "id": "site",
+      "title": "Site web",
+      "terms": ["site web", "page d'accueil", "formulaire"],
+      "route_terms": ["site web"],
+      "links": { "clients": "Le formulaire du site alimente le suivi des clients." }
+    },
+    {
+      "id": "clients",
+      "title": "Clients",
+      "terms": ["devis", "facture", "client"],
+      "route_terms": ["client"],
+      "links": {}
+    }
+  ],
+  "members": {}
+}

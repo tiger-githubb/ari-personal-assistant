@@ -1,0 +1,58 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+if [[ ${1:-} == mobile ]]; then
+  xcodebuild -project Memo.xcodeproj -scheme Mobile -configuration Release -destination 'generic/platform=iOS' -derivedDataPath .build CODE_SIGNING_ALLOWED=NO build
+  exit
+fi
+# Select a persistent local development identity when available to preserve TCC grants.
+identity="${MEMO_SIGN_IDENTITY:-}"
+installed="/Applications/Aris.app"
+if [[ ! -d "$installed" ]]; then installed="$HOME/Applications/Aris.app"; fi
+if [[ -z "$identity" && -d "$installed" ]]; then
+  # Reuse only the existing Mémo development identity, never an arbitrary keychain entry.
+  identity="$(codesign -dv --verbose=3 "$installed" 2>&1 | sed -n 's/^Authority=\(Apple Development: .*\)$/\1/p' | head -1 || true)"
+fi
+identity="${identity:--}"
+# Xcode registers the embedded widget at build time. Sign it with the final
+# identity from the outset so LaunchServices never sees a temporary ad hoc copy.
+team=""
+if [[ "$identity" != "-" && -d "$installed" ]]; then
+  team="$(codesign -dv --verbose=3 "$installed" 2>&1 | sed -n 's/^TeamIdentifier=\([A-Z0-9]\{10\}\)$/\1/p')"
+fi
+xcodebuild -project Memo.xcodeproj -scheme Memo -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath .build CODE_SIGN_IDENTITY="$identity" DEVELOPMENT_TEAM="$team" CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO ENABLE_HARDENED_RUNTIME=YES build
+app=.build/Build/Products/Release/Memo.app
+mkdir -p .build/Memo.iconset "$app/Contents/Resources"
+xcrun swift Icon.swift .build/Memo.iconset
+iconutil -c icns .build/Memo.iconset -o "$app/Contents/Resources/Memo.icns"
+if [[ "$identity" != "-" ]]; then
+  codesign --force --options runtime --sign "$identity" --entitlements Control/Control.entitlements "$app/Contents/PlugIns/Control.appex"
+fi
+codesign --force --options runtime --sign "$identity" --entitlements Mac/Aris.entitlements "$app"
+codesign --verify --strict --deep "$app"
+# Xcode registers its intermediate app too. Keep only the installed copy in the gallery.
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$PWD/$app" || true
+if [[ ${1:-} == demo ]]; then
+  # Copie séparée : ses propres réglages, des données fictives, aucun accès aux vraies.
+  demo="$PWD/.build/Aris Démo.app"
+  data="$(mktemp -d)/Aris"
+  python3 demo.py "$data"
+  rm -rf "$demo"; ditto "$app" "$demo"; rm -rf "$demo/Contents/PlugIns"
+  for key in CFBundleName CFBundleDisplayName; do plutil -replace "$key" -string "Aris Démo" "$demo/Contents/Info.plist"; done
+  plutil -replace CFBundleIdentifier -string fr.aristide.Memo.Demo "$demo/Contents/Info.plist"
+  codesign --force --sign - "$demo"
+  open -n -g --env ARIS_HOME="$data" "$demo"
+  echo "Données de démonstration : $data"
+  exit
+fi
+if [[ ${1:-} == install ]]; then
+  mkdir -p "$HOME/Applications" "$HOME/.local/bin"
+  if pgrep -x Memo > /dev/null; then echo "Ferme Aris avant la mise à jour."; exit 1; fi
+  ditto "$app" "$installed"
+  install -m 755 memo "$HOME/.local/bin/memo"
+  install -m 755 memo "$HOME/.local/bin/aris"
+  # Mode d’emploi lu par les tâches locales de ChatGPT, donc par Dot.
+  if [[ -d "$HOME/.codex" ]]; then install -d "$HOME/.codex/skills/aris" && install -m 644 dot/SKILL.md "$HOME/.codex/skills/aris/SKILL.md"; fi
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$installed"
+  pluginkit -a "$installed/Contents/PlugIns/Control.appex"
+fi
