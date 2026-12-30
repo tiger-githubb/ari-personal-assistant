@@ -114,6 +114,7 @@ enum Sheet: Identifiable {
   case entry(Entry)
   case share(Entry)
   case project(Project)
+  case projects
   case brief(DayPoint)
   case meeting(Meeting)
   var id: String {
@@ -121,6 +122,7 @@ enum Sheet: Identifiable {
     case .task(let r): r.id.uuidString
     case .entry(let e), .share(let e): e.id.uuidString
     case .project(let p): p.id.uuidString
+    case .projects: "projets"
     case .brief(let m): m.id
     case .meeting(let m): m.id
     }

@@ -359,6 +359,7 @@ def parser():
     cmd.add_argument("--limit", type=int, choices=range(1, 9), default=6)
     cmd.add_argument("--jusqu-au", type=dt.date.fromisoformat, metavar="AAA-MM-JJ")
     cmd.add_argument("query", nargs="+")
+    commands.add_parser("projects", help="lister les projets connus")
     commands.add_parser("read", help="lire une fiche sourcée").add_argument("id")
     commands.add_parser(
         "source", help="résoudre une référence sans lire la transcription"
@@ -486,6 +487,11 @@ def main():
                     args.text,
                 )
             )
+    elif args.command == "projects":
+        from . import projects
+
+        with contextlib.closing(connect(root, readonly=True)) as db:
+            as_json({"projets": projects.listing(root, cfg, db)})
     elif args.command == "read":
         if not vault.CARD_ID.fullmatch(args.id):
             return 2

@@ -11,6 +11,8 @@ struct Project: Identifiable, Codable, Equatable {
   /// Noms sous lesquels la transcription l'entend, séparés par des virgules.
   var aliases = ""
   var about = ""
+  /// Mots qui font penser à ce projet, tirés de The Brain.
+  var hints: String?
   static let palette: [(String, Color)] = [
     ("orange", brand), ("vert", .green), ("violet", .purple), ("bleu", .blue), ("rose", .pink),
     ("jaune", .yellow), ("turquoise", .teal), ("gris", .gray),
@@ -57,9 +59,10 @@ struct Project: Identifiable, Codable, Equatable {
   }
   /// Un nouveau projet prend une couleur encore libre.
   func new(_ name: String = "") -> Project {
-    let used = Set(list.map(\.color))
+    let used = Dictionary(grouping: list, by: \.color).mapValues(\.count)
     return Project(
-      name: name, color: Project.palette.first { !used.contains($0.0) }?.0 ?? "orange")
+      name: name,
+      color: Project.palette.map(\.0).min { used[$0, default: 0] < used[$1, default: 0] } ?? "orange")
   }
   func find(_ name: String) -> Project? { list.first { plain($0.name) == plain(name) } }
   @discardableResult func put(_ p: Project) -> Bool {
@@ -125,6 +128,9 @@ struct ProjectForm: View {
       if taken { Text("Ce projet existe déjà.").foregroundStyle(.red) }
       HStack {
         if exists { Button("Supprimer", role: .destructive) { remove = true } }
+        if !exists && Memory.installed {
+          Button("Importer depuis The Brain…") { Journal.shared.sheet = .projects }
+        }
         Spacer()
         Button("Annuler") { dismiss() }.keyboardShortcut(.cancelAction)
         Button("Enregistrer") {
@@ -143,6 +149,152 @@ struct ProjectForm: View {
       } message: {
         Text("Ses tâches, idées et enregistrements sont conservés, sans projet.")
       }
+  }
+}
+
+// MARK: - Deviner le projet
+
+/// Rapproche une phrase des projets, par leur description, leurs mots et ce qui y est déjà rangé.
+@MainActor enum Guess {
+  private static let common = terms(
+    "faire finaliser terminer envoyer appeler mettre ligne première premier version prendre moment pouvoir devoir aujourd'hui demain avant après cette votre notre avec dans pour application projet tâche chose travail corriger vérifier regarder préparer continuer lancer ajouter créer nouveau nouvelle semaine journée heures page site"
+  )
+  private static func stems(_ s: String) -> Set<String> {
+    Set(terms(s).subtracting(common).map {
+      String(($0.hasSuffix("s") || $0.hasSuffix("x") ? $0.dropLast() : $0[...]).prefix(6))
+    })
+  }
+  static func rank(_ text: String) -> [(name: String, score: Double, words: Int)] {
+    let said = stems(text)
+    guard !said.isEmpty else { return [] }
+    var known = [String: Set<String>]()
+    for p in Projects.shared.list {
+      known[p.name] = stems([p.name, p.aliases, p.about, p.hints ?? ""].joined(separator: " "))
+    }
+    for t in Agenda.shared.tasks { if let s = t.space { known[s]?.formUnion(stems(t.name)) } }
+    for e in Journal.shared.entries where !e.space.isEmpty { known[e.space]?.formUnion(stems(e.title)) }
+    // Un mot partagé par plusieurs projets compte moins.
+    return known.compactMap { name, words in
+      let common = said.intersection(words)
+      let score = common.reduce(0.0) { sum, w in
+        sum + 1 / Double(known.values.filter { $0.contains(w) }.count)
+      }
+      return common.isEmpty ? nil : (name, score, common.count)
+    }.sorted { ($0.score, $1.name) > ($1.score, $0.name) }
+  }
+  /// Assez net pour classer sans demander : deux mots au moins, loin devant les autres.
+  static func sure(_ text: String) -> String? {
+    let found = rank(text)
+    guard let best = found.first, best.words > 1, best.score >= 1.5,
+      best.score >= 2 * (found.dropFirst().first?.score ?? 0)
+    else { return nil }
+    return best.name
+  }
+  /// Les plus probables, complétés par les derniers projets utilisés.
+  static func options(_ text: String, count: Int = 3) -> [String] {
+    let recent = Agenda.shared.tasks.reversed().compactMap(\.space)
+    var seen = Set<String>()
+    return Array(
+      (rank(text).map(\.name) + recent + Projects.shared.list.map(\.name))
+        .filter { Projects.shared.find($0) != nil && seen.insert($0).inserted }.prefix(count))
+  }
+}
+
+/// « Quel projet ? », avec les réponses probables. Entrée sans répondre laisse la tâche sans projet.
+struct ProjectQuestion: View {
+  let text: String
+  var keys = false
+  let pick: (String) -> Void
+  var body: some View {
+    HStack(spacing: 7) {
+      Text("Quel projet ?").font(.system(size: 12)).foregroundStyle(.secondary)
+      ForEach(Array(Guess.options(text).enumerated()), id: \.element) { i, name in
+        let button = Button {
+          pick(name)
+        } label: {
+          Chip(text: name, icon: "folder", color: tone(name))
+        }.buttonStyle(.plain).help(keys ? "⌘\(i + 1)" : "Classer dans \(name)")
+        if keys {
+          button.keyboardShortcut(KeyEquivalent(Character(String(i + 1))))
+        } else {
+          button
+        }
+      }
+      ProjectChip(name: "", label: "Autre", pick: pick)
+    }
+  }
+}
+
+struct ProjectImport: View {
+  @State private var found: [Memory.Known]?
+  @State private var kept = Set<String>()
+  @Environment(\.dismiss) var dismiss
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      Text("Importer tes projets").font(.title2.bold())
+      Text("The Brain a vu ces projets dans tes échanges. Garde ceux qui comptent, corrige leur nom.")
+        .foregroundStyle(.secondary)
+      if let found {
+        if found.isEmpty { Text("Rien de nouveau à importer.").padding(.vertical, 20) }
+        ScrollView {
+          VStack(alignment: .leading, spacing: 10) {
+            ForEach(found) { p in
+              HStack(spacing: 10) {
+                Toggle(
+                  "Importer " + p.nom,
+                  isOn: Binding(
+                    get: { kept.contains(p.id) },
+                    set: { if $0 { kept.insert(p.id) } else { kept.remove(p.id) } })
+                ).labelsHidden()
+                TextField(
+                  "Nom",
+                  text: Binding(
+                    get: { self.found?.first { $0.id == p.id }?.nom ?? "" },
+                    set: { name in
+                      if let i = self.found?.firstIndex(where: { $0.id == p.id }) {
+                        self.found?[i].nom = name
+                      }
+                    })
+                ).textFieldStyle(.plain).fontWeight(.medium)
+                Text(p.activity).font(.caption).foregroundStyle(.secondary)
+              }
+            }
+          }.padding(.trailing, 8)
+        }.frame(maxHeight: 380)
+      } else {
+        ProgressView().frame(maxWidth: .infinity).padding(30)
+      }
+      HStack {
+        Spacer()
+        Button("Annuler") { dismiss() }.keyboardShortcut(.cancelAction)
+        Button(kept.count > 1 ? "Importer \(kept.count) projets" : "Importer") {
+          Projects.shared.adopt((found ?? []).filter { kept.contains($0.id) })
+          dismiss()
+        }.primaryAction().keyboardShortcut(.defaultAction).disabled(kept.isEmpty)
+      }
+    }.padding(24).frame(width: 520).task {
+      let list = await Memory.projects().filter { Projects.shared.match($0.nom) == nil }
+      kept = Set(list.filter(\.lively).map(\.id))
+      found = list
+    }
+  }
+}
+
+extension Projects {
+  /// Par nom ou par l'une de ses autres écritures. « pod cast » retrouve « Podcast ».
+  func match(_ name: String) -> Project? {
+    func key(_ s: String) -> String { plain(s).filter { $0.isLetter || $0.isNumber } }
+    return list.first { p in
+      ([p.name] + p.aliases.split(separator: ",").map(String.init)).contains { key($0) == key(name) }
+    }
+  }
+  func adopt(_ found: [Memory.Known]) {
+    for k in found where !k.nom.trimmingCharacters(in: .whitespaces).isEmpty && match(k.nom) == nil {
+      var p = new(k.nom.trimmingCharacters(in: .whitespaces))
+      p.aliases = k.entendu.joined(separator: ", ")
+      p.hints = k.mots.joined(separator: " ")
+      guard put(p) else { return }
+    }
   }
 }
 
@@ -233,6 +385,12 @@ struct Draft {
     // Un nom propre au projet suffit à classer. Un mot courant comme « travail » ne suffit pas.
     for (word, name) in known where !Lexicon.shared.real(word) && Analyst.contains(text, word: word) {
       return (name, text)
+    }
+    // Un mot courant écrit avec sa majuscule en pleine phrase est bien le nom du projet.
+    for (word, name) in known where word.first?.isUppercase == true {
+      if text.range(of: "(?<=[\\p{L}\\d,] |['’])" + Ear.pattern(word), options: .regularExpression) != nil {
+        return (name, text)
+      }
     }
     return ("", text)
   }
@@ -337,6 +495,8 @@ struct QuickAdd: View {
   /// Reçoit la note quand la dictée contient plusieurs choses.
   var heard: ((UUID) -> Void)?
   @State private var text = ""
+  /// Réponse à « Quel projet ? ». Vide : aucun projet, choisi exprès.
+  @State private var chosen: String?
   @State private var id = UUID()
   @FocusState private var focused: Bool
   @ObservedObject private var projects = Projects.shared
@@ -345,6 +505,7 @@ struct QuickAdd: View {
   var body: some View {
     let draft = Draft(text)
     let speaking = dictation.owner == id
+    let project = project(for: draft)
     VStack(alignment: .leading, spacing: 9) {
       HStack {
         Image(systemName: "plus").foregroundStyle(brand)
@@ -359,11 +520,26 @@ struct QuickAdd: View {
         }
         DictationButton(owner: id, toggle: dictate)
       }
-      if draft.due != nil || !draft.project.isEmpty || draft.priority { DraftChips(d: draft) }
+      HStack(spacing: 7) {
+        if draft.due != nil || !draft.project.isEmpty || draft.priority { DraftChips(d: draft) }
+        // Le projet deviné ou choisi reste modifiable d'un clic.
+        if draft.project.isEmpty, let project, !project.isEmpty, !draft.name.isEmpty {
+          ProjectChip(name: project) { chosen = $0 }
+        }
+      }
+      if project == nil, draft.name.contains(" "), !projects.list.isEmpty {
+        ProjectQuestion(text: draft.name, keys: floating) { chosen = $0 }
+      }
     }.padding(14).background(floating ? .clear : subtle, in: corner)
       .overlay(corner.strokeBorder(focused && !floating ? brand.opacity(0.5) : .clear))
       .onAppear { if floating { focused = true } }
       .onChange(of: panel.pulse) { if floating { dictate() } }
+      .onChange(of: text.isEmpty) { if text.isEmpty { chosen = nil } }
+  }
+  /// Dit dans la phrase, choisi, page ouverte, puis deviné. Rien : Ari demande.
+  private func project(for draft: Draft) -> String? {
+    if !draft.project.isEmpty { return draft.project }
+    return chosen ?? (space.isEmpty ? Guess.sure(draft.name) : space)
   }
   private func dictate() {
     if dictation.owner == id {
@@ -392,10 +568,11 @@ struct QuickAdd: View {
     guard !draft.name.isEmpty else { return }
     if draft.due == nil, let day { draft.due = Moment.endOfDay(day) }
     let undo = Undo()
-    let task = draft.reminder(space: space)
+    let task = draft.reminder(space: project(for: draft) ?? "")
     if Agenda.shared.put(task) {
       text = ""
-      if floating { Toast.shared.show("Ajouté : \(task.name) · \(task.dueLabel)") { undo.run() } }
+      if floating { Toast.shared.show(
+        "Ajouté : \(task.name) · \(task.dueLabel)" + (task.space.map { " · " + $0 } ?? "")) { undo.run() } }
     }
     focused = true
   }
@@ -667,6 +844,7 @@ extension Reminder {
 }
 struct ProjectChip: View {
   let name: String
+  var label = "Projet"
   let pick: (String) -> Void
   @ObservedObject private var projects = Projects.shared
   var body: some View {
@@ -675,7 +853,7 @@ struct ProjectChip: View {
       ForEach(projects.list) { p in Button(p.name) { pick(p.name) } }
     } label: {
       Chip(
-        text: name.isEmpty ? "Projet" : name, icon: "folder",
+        text: name.isEmpty ? label : name, icon: "folder",
         color: name.isEmpty ? .secondary : tone(name))
     }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
       .help("Changer le projet")
@@ -774,6 +952,13 @@ struct ProposalRow: View {
           } else {
             ProjectChip(name: item.project) { name in
               desk.edit(item.id, of: take.id) { $0.project = name }
+            }
+            if item.project.isEmpty, let likely = Guess.rank(item.title).first?.name {
+              Button {
+                desk.edit(item.id, of: take.id) { $0.project = likely }
+              } label: {
+                Chip(text: likely + " ?", icon: "sparkles", color: tone(likely))
+              }.buttonStyle(.plain).help("Classer dans \(likely)")
             }
           }
         }

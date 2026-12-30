@@ -33,6 +33,11 @@ Un projet se décrit dans `taxonomies/` : partir de
 plusieurs dossiers sous un même nom, remplir `project_aliases` dans `config.json` :
 `{"studio": ["studio*", "*studio-site*"]}`.
 
+## Projets
+
+`brain projects` liste les projets vus dans les échanges, du plus actif au moins actif,
+avec leurs mots distinctifs. Les dossiers de passage sont écartés. Ari s’en sert pour l’import.
+
 ## Fonctionnement
 
 Mémoire locale sur macOS. Le coffre Obsidian dédié se trouve dans

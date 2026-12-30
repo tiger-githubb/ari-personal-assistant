@@ -156,6 +156,11 @@ details(p)
 for name, text in (("done", "Terminer une tâche"), ("reopen", "Rouvrir une tâche")):
     command(name, text).add_argument("id", type=identifier)
 command("projets", "Lister les projets")
+p = command("projet", "Créer un projet, ou compléter celui qui porte ce nom")
+p.add_argument("title", type=title)
+p.add_argument("--description")
+p.add_argument("--entendu", help="Autres écritures, séparées par des virgules")
+p.add_argument("--mots", help="Mots qui font penser à ce projet")
 command("idees", "Lister les idées")
 p = command("idee", "Ajouter une idée")
 p.add_argument("title", type=title)
@@ -195,6 +200,8 @@ elif a.action in ("done", "reopen"):
 elif a.action == "projets":
     show([{"nom": p["name"], "description": p.get("about", "")} for p in load("Projects.json", [
         {"name": "Travail"}, {"name": "Personnel"}])])
+elif a.action == "projet":
+    send("project.add", title=a.title, note=a.description, aliases=a.entendu, hints=a.mots)
 elif a.action == "idees":
     show([{"id": e["id"], "titre": e["title"], "détail": e["body"], "format": e.get("format"), "projet": e["space"]} for e in entries("Idée")])
 elif a.action == "idee":

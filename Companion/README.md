@@ -11,6 +11,8 @@ Ari s’ouvre sur Aujourd’hui. Les données restent dans `~/Library/Applicatio
 - Les idées portent un format : vidéo, article, post LinkedIn, post Instagram ou fonctionnalité.
 - Une personne gardée crée un profil, ou complète celui qui porte le même nom. « C’est moi » désigne son propre profil et lui attribue les notes vocales.
 - L’ajout rapide comprend « appeler Camille demain 15h #Studio p1 » : date, heure, projet et priorité. Un `#nom` inconnu crée le projet. Une heure explicite pose une alarme. Les tournures parlées marchent aussi : « aujourd’hui, je dois finaliser le site avant 16 heures pour le projet Studio, c’est urgent ». Dit à voix haute, un projet n’est reconnu que s’il existe déjà.
+- Sans projet dans la phrase, Ari le devine si deux mots au moins y mènent nettement. Sinon il demande « Quel projet ? » avec les trois réponses les plus probables (⌘1 à ⌘3 dans l’ajout rapide). Entrée sans répondre laisse la tâche sans projet.
+- « Nouveau projet », puis « Importer depuis The Brain… » propose les projets vus dans les échanges. `ari projet "Nom" --description … --entendu … --mots …` crée ou complète un projet.
 - Les projets se créent avec + dans la barre latérale et se modifient depuis leur page ou par clic droit. « Entendu aussi comme » aide à reconnaître un nom mal transcrit.
 
 ## Au quotidien

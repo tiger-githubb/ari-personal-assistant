@@ -18,6 +18,8 @@ Les tâches, idées et missions vivent dans Ari, sur ce Mac. Utilise `~/.local/b
 
 Convertis « demain » ou « vendredi » en date avec `date` sur ce Mac, en heure locale. Relis la tâche avec `ari list` avant de la modifier. Si plusieurs correspondent, demande laquelle. Les projets existants : `ari projets`.
 
+Rattache chaque tâche à son projet avec `--projet` quand la phrase ou la conversation le rend clair. Si la réponse propose un « projet probable », pose la question en une phrase, puis `ari update ID --projet …`. Nouveau projet, seulement si la personne le demande : `ari projet "Nom" --description "…"`.
+
 Une réponse avec `"en_attente": true` est un succès : ne renvoie pas l'ordre.
 
 ## Idées

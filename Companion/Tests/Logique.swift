@@ -84,6 +84,33 @@ import Foundation
     check("tâche datée, classée, avec alarme", task.space == "Lumeo" && task.allDay != true && task.lead == 0)
     Projects.shared.remove(studio)
 
+    // Le projet se devine, sinon Ari demande.
+    var atelier = Projects.shared.new("Atelier"), carte = Projects.shared.new("Carte")
+    atelier.hints = "affiches imprimeur tarif couleurs"
+    carte.hints = "coupures quartier signalement tarif"
+    Projects.shared.put(atelier)
+    Projects.shared.put(carte)
+    check("projet deviné", Guess.sure("Relancer l'imprimeur pour les affiches") == "Atelier")
+    check("un seul mot ne suffit pas", Guess.sure("Relancer l'imprimeur") == nil && Guess.options("Relancer l'imprimeur").first == "Atelier")
+    check("mot partagé : on demande", Guess.sure("Revoir le tarif") == nil && Guess.rank("Revoir le tarif").count == 2)
+    Projects.shared.put(Projects.shared.new("Ari"))
+    filed("Finaliser l'application Ari demain", "Finaliser l'application Ari", "Ari")
+    filed("Imprimer la carte du quartier", "Imprimer la carte du quartier", "")
+    filed("Carte à imprimer", "Carte à imprimer", "")
+    Projects.shared.find("Ari").map(Projects.shared.remove)
+    check("singulier et pluriel", Guess.rank("Coller une affiche").first?.name == "Atelier")
+    check("phrase sans indice", Guess.rank("Prendre un moment pour me détendre").isEmpty)
+    check("nom écrit autrement", Projects.shared.match("atel-ier")?.name == "Atelier")
+    let answer = Pilot.perform(Order(id: UUID(), action: "task.add", title: "Relancer l'imprimeur"))
+    check("l'agent reçoit la question", answer.ok && answer.message.contains("Atelier"))
+    _ = Pilot.perform(Order(id: UUID(), action: "project.add", title: "Atelier", note: "Affiches"))
+    check("projet complété sans doublon", Projects.shared.list.filter { $0.name == "Atelier" }.count == 1 && Projects.shared.find("Atelier")?.hints == atelier.hints)
+    let brainList = #"[{"id":"open-carte","nom":"Open carte","entendu":[],"jours":4,"dernier":"2030-01-02","mots":["reseau"]},{"id":"x","nom":"ATELIER","entendu":[],"jours":1,"dernier":"","mots":[]}]"#
+    Projects.shared.adopt(try! JSONDecoder().decode([Memory.Known].self, from: Data(brainList.utf8)))
+    check("import sans doublon", Projects.shared.find("Open carte")?.hints == "reseau" && Projects.shared.list.filter { plain($0.name) == "atelier" }.count == 1)
+    for name in ["Atelier", "Carte", "Open carte"] { Projects.shared.find(name).map(Projects.shared.remove) }
+    if let id = answer.id, let t = Agenda.shared.tasks.first(where: { $0.id == id }) { Agenda.shared.remove(t) }
+
     // Suppression d'une prise, avec ou sans transcription, puis retour.
     let empty = Take(title: "Erreur"), full = {
       var t = Take(title: "Réunion")

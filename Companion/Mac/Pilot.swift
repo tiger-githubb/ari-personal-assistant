@@ -18,6 +18,9 @@ struct Order: Codable {
   var status: String?
   var result: String?
   var by: String?
+  /// Pour un projet : autres écritures et mots qui y font penser.
+  var aliases: String?
+  var hints: String?
 }
 struct Outcome: Codable {
   let ok: Bool
@@ -72,6 +75,16 @@ struct Step: Codable, Hashable {
       return Outcome(ok: true, message: s, id: id)
     }
     var project: String?
+    if o.action == "project.add" {
+      guard let title, !title.isEmpty else { return no("Nom manquant") }
+      let old = Projects.shared.match(title)
+      var p = old ?? Projects.shared.new(title)
+      if let note = o.note { p.about = note }
+      if let aliases = o.aliases { p.aliases = aliases }
+      if let hints = o.hints { p.hints = hints }
+      guard Projects.shared.put(p) else { return no("Écriture impossible") }
+      return yes((old == nil ? "Projet créé : " : "Projet complété : ") + p.name, p.id)
+    }
     if let asked = o.project, !asked.isEmpty {
       guard
         let found = Projects.shared.known.first(where: { k in
@@ -100,7 +113,12 @@ struct Step: Codable, Hashable {
         return Outcome(ok: true, message: "Déjà dans Ari : \(same.name)", id: same.id)
       }
       guard agenda.put(r) else { return no("Écriture impossible") }
-      return yes("Tâche ajoutée : \(r.name) · \(r.dueLabel)", r.id)
+      let done = yes("Tâche ajoutée : \(r.name) · \(r.dueLabel)", r.id)
+      guard project == nil, let likely = Guess.rank(r.name).first?.name else { return done }
+      // L'agent pose la question, la personne décide.
+      return Outcome(
+        ok: true, message: done.message + ". Sans projet. Projet probable, à confirmer : " + likely,
+        id: r.id)
     case "task.update":
       guard var r = agenda.tasks.first(where: { $0.id == o.target }) else {
         return no("Tâche introuvable")

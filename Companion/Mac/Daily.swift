@@ -362,12 +362,43 @@ enum Memory {
   static var installed: Bool { FileManager.default.isExecutableFile(atPath: cli.path) }
 
   static func ask(_ query: String, about: Set<String>) async -> [Fact] {
-    let cli = cli
     guard !about.isEmpty, installed else { return [] }
-    let data = await Task.detached(priority: .userInitiated) { () -> Data in
+    return facts(
+      await call(["context", query.trimmingCharacters(in: CharacterSet(charactersIn: " -"))]),
+      about: about)
+  }
+
+  /// Un projet vu dans les échanges.
+  struct Known: Identifiable, Decodable {
+    let id: String
+    var nom: String
+    let entendu: [String]
+    let jours: Int
+    let dernier: String
+    let mots: [String]
+    private var last: Date? { try? Date(dernier, strategy: .iso8601.year().month().day()) }
+    /// Proposé d'office : suivi plusieurs jours, et récemment.
+    var lively: Bool { jours > 2 && (last?.timeIntervalSinceNow ?? -.infinity) > -100 * 86400 }
+    var activity: String {
+      let count = "\(jours) jour" + (jours > 1 ? "s" : "")
+      guard let last else { return count }
+      return count + " · "
+        + last.formatted(
+          .dateTime.day().month(.abbreviated).locale(Locale(identifier: "fr_FR")))
+    }
+  }
+  static func projects() async -> [Known] {
+    struct Answer: Decodable { let projets: [Known] }
+    guard installed else { return [] }
+    return (try? JSONDecoder().decode(Answer.self, from: await call(["projects"])))?.projets ?? []
+  }
+
+  private static func call(_ arguments: [String]) async -> Data {
+    let cli = cli
+    return await Task.detached(priority: .userInitiated) { () -> Data in
       let task = Process()
       task.executableURL = cli
-      task.arguments = ["context", query.trimmingCharacters(in: CharacterSet(charactersIn: " -"))]
+      task.arguments = arguments
       let pipe = Pipe()
       task.standardOutput = pipe
       task.standardError = FileHandle.nullDevice
@@ -379,7 +410,6 @@ enum Memory {
       task.waitUntilExit()
       return data
     }.value
-    return facts(data, about: about)
   }
   /// Ne garde que les passages qui parlent vraiment du sujet ou des personnes.
   static func facts(_ data: Data, about: Set<String>) -> [Fact] {

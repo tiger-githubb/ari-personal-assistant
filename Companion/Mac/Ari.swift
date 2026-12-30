@@ -162,6 +162,7 @@ struct Library: View {
         case .entry(let e): EntryForm(e: e)
         case .share(let e): MissionForm(e: e)
         case .project(let p): ProjectForm(p: p)
+        case .projects: ProjectImport()
         case .brief(let m): BriefSheet(moment: m)
         case .meeting(let m): MeetingSheet(meeting: m)
         }
